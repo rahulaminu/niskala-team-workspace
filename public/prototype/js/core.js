@@ -36,6 +36,7 @@
     hari: function (d) { return fmtHari.format(new Date(d)); },
     jam: function (d) { return fmtJam.format(new Date(d)).replace(":", "."); },
     selisihHari: function (d) { return Math.round((awalHari(d) - awalHari(Date.now())) / 86400000); },
+    isoHari: function (d) { var x = new Date(d); return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); },
     hariKe: function () { var n = new Date(); return Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 86400000); },
     lalu: function (d) {
       var menit = Math.max(0, Math.round((Date.now() - new Date(d)) / 60000));
@@ -64,10 +65,32 @@
   };
 
   /* ---------- Basis data tiruan (di memori, dimuat dari data.js) ---------- */
-  N.muatData = function () { N.db = JSON.parse(JSON.stringify(window.NISKALA_DATA)); };
+  // Yang bertahan setelah muat ulang: akun hasil pendaftaran dan perubahan profil (tanpa kata sandi).
+  N.muatData = function () {
+    N.db = JSON.parse(JSON.stringify(window.NISKALA_DATA));
+    N.simpan.ambil("pengguna-baru", []).forEach(function (u) { N.db.pengguna.push(u); });
+    var ubahan = N.simpan.ambil("profil", {});
+    N.db.pengguna.forEach(function (u) { var x = ubahan[u.id]; if (x) Object.keys(x).forEach(function (k) { u[k] = x[k]; }); });
+  };
   N.muatData();
   N.pengguna = function (id) { return N.db.pengguna.filter(function (u) { return u.id === id; })[0] || null; };
   N.proyek = function (id) { return N.db.proyek.filter(function (p) { return p.id === id; })[0] || null; };
+  N.berkas = function (id) { return N.db.berkas.filter(function (f) { return f.id === id; })[0] || null; };
+  N.obrolan = function (id) { return N.db.percakapan.filter(function (c) { return c.id === id; })[0] || null; };
+  N.idBaru = function (awalan) { return awalan + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); };
+  N.kemajuan = function (p) {
+    var semua = N.db.tugas.filter(function (t) { return t.proyek === p.id; });
+    var selesai = semua.filter(function (t) { return t.status === "done"; }).length;
+    return { jumlah: semua.length, selesai: selesai, persen: semua.length ? Math.round((selesai / semua.length) * 100) : 0 };
+  };
+  N.bolehKelola = function (p) { var s = N.sesi.saya(); return !!s && (s.peran === "admin" || (s.peran === "pm" && (!p || p.pemilik === s.id))); };
+  N.ukuran = function (b) {
+    if (b >= 1e6) return (b / 1e6).toFixed(b >= 1e7 ? 0 : 1).replace(".", ",") + " MB";
+    return Math.max(1, Math.round(b / 1000)) + " KB";
+  };
+  N.catat = function (kata, objek, keterangan, jenis, proyek, tujuan) {
+    N.db.aktivitas.unshift({ id: N.idBaru("a"), aktor: N.sesi.saya().id, kata: kata, objek: objek, keterangan: keterangan || "", jenis: jenis, proyek: proyek || null, waktu: new Date().toISOString(), tujuan: tujuan });
+  };
   N.tugas = function (id) { return N.db.tugas.filter(function (t) { return t.id === id; })[0] || null; };
   N.labelStatus = function (id) { return (N.db.statusTugas.filter(function (s) { return s.id === id; })[0] || {}).label || id; };
   N.labelPrioritas = function (id) { return (N.db.prioritas.filter(function (s) { return s.id === id; })[0] || {}).label || id; };
@@ -125,6 +148,18 @@
     });
   }
 
+  // Aksi simpan: gagal bila jaringan/server tiruan bermasalah atau "Gagalkan penyimpanan" aktif.
+  N.gagalTulis = function () { return !!N.simpan.ambil("gagal-tulis", false); };
+  function tulis(kerja, ms) {
+    return tunda(ms || 450).then(function () {
+      var s = N.skenario();
+      if (s === "luring") throw { status: 0, pesan: "Tidak ada sambungan internet. Perubahan tidak tersimpan." };
+      if (s === "galat" || N.gagalTulis()) throw { status: 500, pesan: "Perubahan tidak tersimpan karena server bermasalah. Coba lagi." };
+      return kerja();
+    });
+  }
+  N.panggil = panggil; N.tulis = tulis; N.tunda = tunda; N.cakupan = cakupan;
+
   function terbuka(t) { return t.status !== "done"; }
   function cakupan(saya) {
     var proyek = N.db.proyek.filter(function (p) {
@@ -150,7 +185,7 @@
     if (N.skenario() === "kosong") return { warta: 0, obrolan: 0 };
     return {
       warta: N.wartaSaya().filter(function (w) { return !w.dibaca; }).length,
-      obrolan: N.db.percakapan.reduce(function (n, c) { return n + c.belumDibaca; }, 0)
+      obrolan: N.db.percakapan.reduce(function (n, c) { var s = N.sesi.saya(); return n + (s && c.anggota.indexOf(s.id) > -1 ? c.belumDibaca[s.id] || 0 : 0); }, 0)
     };
   };
 
@@ -214,15 +249,14 @@
     },
 
     ubahStatusTugas: function (id, status) {
-      return tunda(350).then(function () {
-        var s = N.skenario();
-        if (s === "galat" || s === "luring") throw { status: s === "galat" ? 500 : 0, pesan: "Perubahan tidak tersimpan. Coba lagi." };
+      return tulis(function () {
         var t = N.tugas(id);
         if (!t) throw { status: 404, pesan: "Tugas tidak ditemukan." };
         var lama = t.status;
         t.status = status;
+        if (lama !== status) N.catat(status === "done" ? "menyelesaikan" : "memindahkan", t.judul, status === "done" ? "" : "ke " + N.labelStatus(status), status === "done" ? "selesai" : "tugas", t.proyek, "#/tugas");
         return { tugas: t, statusLama: lama };
-      });
+      }, 350);
     }
   };
 
@@ -241,44 +275,32 @@
     if (opsi.aksi) el.querySelector("button").addEventListener("click", function () { tutup(); opsi.aksi(); });
   };
 
-  /* ---------- Dialog rincian tugas ---------- */
-  var pemicuDialog = null;
-  N.bukaTugas = function (id, pemicu) {
-    var t = N.tugas(id);
-    if (!t) return;
-    var dlg = N.$("#dialog");
-    var u = N.pengguna(t.penerima);
-    var p = N.proyek(t.proyek);
-    var tg = N.tgl.tenggat(t.tenggat);
-    pemicuDialog = pemicu || document.activeElement;
-    dlg.innerHTML =
-      '<div class="dialog__isi">' +
-        '<div class="dialog__kepala"><div><p class="mono" style="color:var(--ink-3);margin-bottom:6px">Tugas · ' + N.esc(p ? p.nama : "Tanpa proyek") + "</p>" +
-        '<h2 class="dialog__judul" id="dialog-judul">' + N.esc(t.judul) + "</h2></div>" +
-        '<button type="button" class="btn btn--tenang btn--ikon" data-aksi="tutup-dialog" aria-label="Tutup rincian tugas">' + N.ikon("x") + "</button></div>" +
-        "<p" + (t.deskripsi ? "" : ' style="color:var(--ink-3)"') + ">" + N.esc(t.deskripsi || "Belum ada deskripsi untuk tugas ini.") + "</p>" +
-        '<dl class="dialog__rincian">' +
-          '<div><dt class="mono">Status</dt><dd>' + N.esc(N.labelStatus(t.status)) + "</dd></div>" +
-          '<div><dt class="mono">Prioritas</dt><dd>' + N.tandaPrioritas(t.prioritas) + "</dd></div>" +
-          '<div><dt class="mono">Penerima tugas</dt><dd>' + N.avatar(u, 26) + N.esc(u ? u.nama : "Belum ditugaskan") + "</dd></div>" +
-          '<div><dt class="mono">Tenggat</dt><dd>' + N.esc(t.tenggat ? N.tgl.pendek(t.tenggat) + " · " + tg.teks : tg.teks) + "</dd></div>" +
-        "</dl>" +
-        '<div class="dialog__kaki">' +
-          '<button type="button" class="btn" data-aksi="tutup-dialog">Tutup</button>' +
-          (t.status === "done"
-            ? '<button type="button" class="btn btn--utama" data-aksi="status-tugas" data-id="' + t.id + '" data-status="todo" data-dari-dialog="1">' + N.ikon("rotate-ccw") + "Buka kembali</button>"
-            : '<button type="button" class="btn btn--utama" data-aksi="status-tugas" data-id="' + t.id + '" data-status="done" data-dari-dialog="1">' + N.ikon("check") + "Tandai selesai</button>") +
-        "</div>" +
-      "</div>";
-    if (!dlg.open) dlg.showModal();
+  /* ---------- Dialog (satu elemen <dialog> dipakai bergantian) ---------- */
+  var pemicuDialog = null, saatTutup = null;
+  N.dialog = {
+    buka: function (html, opsi) {
+      opsi = opsi || {};
+      var dlg = N.$("#dialog");
+      var lama = saatTutup; saatTutup = null;
+      if (lama) lama();
+      if (!dlg.open) pemicuDialog = opsi.pemicu || document.activeElement;
+      saatTutup = opsi.tutup || null;
+      dlg.className = "dialog" + (opsi.kelas ? " " + opsi.kelas : "");
+      dlg.innerHTML = html;
+      if (!dlg.open) dlg.showModal();
+      var f = N.$("[data-fokus]", dlg);
+      if (f) f.focus();
+      return dlg;
+    },
+    tutup: function () { var dlg = N.$("#dialog"); if (dlg.open) dlg.close(); },
+    terbuka: function () { return N.$("#dialog").open; }
   };
-  N.tutupDialog = function () {
-    var dlg = N.$("#dialog");
-    if (dlg.open) dlg.close();
-  };
+  N.tutupDialog = N.dialog.tutup;
   document.addEventListener("DOMContentLoaded", function () {
     var dlg = N.$("#dialog");
     dlg.addEventListener("close", function () {
+      var cb = saatTutup; saatTutup = null;
+      if (cb) cb();
       if (pemicuDialog && document.contains(pemicuDialog)) pemicuDialog.focus();
       pemicuDialog = null;
     });

@@ -30,14 +30,14 @@
     },
 
     pengguna: [
-      { id: "u1", nama: "Laras Wibisono", panggilan: "Laras", email: "laras@lentera.studio", peran: "admin", jabatan: "Kepala Operasional", warna: "#f2c4a8", status: "Daring" },
-      { id: "u2", nama: "Bima Prasetyo", panggilan: "Bima", email: "bima@lentera.studio", peran: "pm", jabatan: "Manajer Proyek", warna: "#bcd9c4", status: "Daring" },
-      { id: "u3", nama: "Sekar Ayuningtyas", panggilan: "Sekar", email: "sekar@lentera.studio", peran: "anggota", jabatan: "Desainer Produk", warna: "#d9c9f0", status: "Daring" },
-      { id: "u4", nama: "Dimas Hutagalung", panggilan: "Dimas", email: "dimas@lentera.studio", peran: "anggota", jabatan: "Pengembang Frontend", warna: "#bcd6ee", status: "Sedang fokus" },
-      { id: "u5", nama: "Nadia Rahmawati", panggilan: "Nadia", email: "nadia@lentera.studio", peran: "anggota", jabatan: "Penulis UX", warna: "#f3dc9a", status: "Daring" },
-      { id: "u6", nama: "Yoga Saputra", panggilan: "Yoga", email: "yoga@lentera.studio", peran: "anggota", jabatan: "Pengembang Backend", warna: "#c7e3df", status: "Luring" },
-      { id: "u7", nama: "Citra Maharani", panggilan: "Citra", email: "citra@lentera.studio", peran: "pm", jabatan: "Manajer Proyek", warna: "#f0c2cf", status: "Cuti" },
-      { id: "u8", nama: "Fajar Nugroho", panggilan: "Fajar", email: "fajar@lentera.studio", peran: "anggota", jabatan: "Penguji Kualitas", warna: "#d8dcc0", status: "Daring" }
+      { id: "u1", nama: "Laras Wibisono", panggilan: "Laras", email: "laras@lentera.studio", peran: "admin", jabatan: "Kepala Operasional", warna: "#f2c4a8", status: "Daring", bio: "Menjaga agar studio berjalan rapi: kontrak, jadwal, dan orang-orangnya.", telepon: "0812-5550-101", lokasi: "Bandung", bergabung: hari(-1460, "09:00") },
+      { id: "u2", nama: "Bima Prasetyo", panggilan: "Bima", email: "bima@lentera.studio", peran: "pm", jabatan: "Manajer Proyek", warna: "#bcd9c4", status: "Daring", bio: "Menjembatani klien dan tim. Suka papan tugas yang bersih dan rapat yang singkat.", telepon: "0812-5550-102", lokasi: "Bandung", bergabung: hari(-1100, "09:00") },
+      { id: "u3", nama: "Sekar Ayuningtyas", panggilan: "Sekar", email: "sekar@lentera.studio", peran: "anggota", jabatan: "Desainer Produk", warna: "#d9c9f0", status: "Daring", bio: "Merancang alur dan antarmuka. Percaya bahwa detail kecil menentukan rasa sebuah produk.", telepon: "0812-5550-103", lokasi: "Bandung", bergabung: hari(-820, "09:00") },
+      { id: "u4", nama: "Dimas Hutagalung", panggilan: "Dimas", email: "dimas@lentera.studio", peran: "anggota", jabatan: "Pengembang Frontend", warna: "#bcd6ee", status: "Sedang fokus", bio: "Membangun antarmuka yang cepat dan mudah diakses. Penggemar kopi tubruk.", telepon: "0812-5550-104", lokasi: "Cimahi", bergabung: hari(-640, "09:00") },
+      { id: "u5", nama: "Nadia Rahmawati", panggilan: "Nadia", email: "nadia@lentera.studio", peran: "anggota", jabatan: "Penulis UX", warna: "#f3dc9a", status: "Daring", bio: "Menulis kata-kata kecil di antarmuka supaya terasa manusiawi.", telepon: "0812-5550-105", lokasi: "Yogyakarta", bergabung: hari(-510, "09:00") },
+      { id: "u6", nama: "Yoga Saputra", panggilan: "Yoga", email: "yoga@lentera.studio", peran: "anggota", jabatan: "Pengembang Backend", warna: "#c7e3df", status: "Luring", bio: "Mengurus basis data, API, dan semua yang tidak terlihat pengguna.", telepon: "", lokasi: "Bandung", bergabung: hari(-400, "09:00") },
+      { id: "u7", nama: "Citra Maharani", panggilan: "Citra", email: "citra@lentera.studio", peran: "pm", jabatan: "Manajer Proyek", warna: "#f0c2cf", status: "Cuti", bio: "Memimpin proyek kampanye dan portal. Sedang cuti sampai pekan depan.", telepon: "0812-5550-107", lokasi: "Jakarta", bergabung: hari(-930, "09:00") },
+      { id: "u8", nama: "Fajar Nugroho", panggilan: "Fajar", email: "fajar@lentera.studio", peran: "anggota", jabatan: "Penguji Kualitas", warna: "#d8dcc0", status: "Daring", bio: "", telepon: "", lokasi: "Bandung", bergabung: hari(-5, "09:00") }
     ],
 
     // Akun yang ditawarkan di layar Masuk.
@@ -98,29 +98,67 @@
       { id: "a3", aktor: "u2", kata: "menjadwalkan", objek: "Rapat serah terima desain dengan klien", keterangan: "untuk besok pukul 10.00", jenis: "tugas", proyek: "p2", waktu: menitLalu(95), tujuan: "#/tugas" },
       { id: "a4", aktor: "u3", kata: "mengunggah", objek: "alur-pembayaran-qris-v3.fig", keterangan: "ke Pustaka", jenis: "berkas", proyek: "p1", waktu: menitLalu(160), tujuan: "#/pustaka" },
       { id: "a5", aktor: "u6", kata: "menyelesaikan", objek: "Tutup akses lingkungan uji", keterangan: "", jenis: "selesai", proyek: "p5", waktu: hari(-1, "16:40"), tujuan: "#/tugas" },
-      { id: "a6", aktor: "u7", kata: "menambahkan", objek: "Sekar Ayuningtyas", keterangan: "ke proyek Kampanye Ramadan Rempah Nusantara", jenis: "proyek", proyek: "p4", waktu: hari(-1, "13:10"), tujuan: "#/proyek" },
+      { id: "a6", aktor: "u7", kata: "menambahkan", objek: "Sekar Ayuningtyas", keterangan: "ke proyek Kampanye Ramadan Rempah Nusantara", jenis: "proyek", proyek: "p4", waktu: hari(-1, "13:10"), tujuan: "#/proyek/p4" },
       { id: "a7", aktor: "u8", kata: "melaporkan", objek: "Perbaiki galeri motif di layar ponsel", keterangan: "dengan prioritas Tinggi", jenis: "tugas", proyek: "p2", waktu: hari(-1, "09:25"), tujuan: "#/tugas" },
       { id: "a8", aktor: "u6", kata: "mengunggah", objek: "skema-simpanan-anggota.pdf", keterangan: "ke Pustaka", jenis: "berkas", proyek: "p3", waktu: hari(-2, "15:45"), tujuan: "#/pustaka" },
       { id: "a9", aktor: "u5", kata: "menyelesaikan", objek: "Glosarium istilah koperasi untuk antarmuka", keterangan: "", jenis: "selesai", proyek: "p3", waktu: hari(-3, "11:30"), tujuan: "#/tugas" },
-      { id: "a10", aktor: "u1", kata: "mengundang", objek: "Fajar Nugroho", keterangan: "ke ruang kerja Studio Lentera", jenis: "proyek", proyek: null, waktu: hari(-5, "10:00"), tujuan: "#/tim" }
+      { id: "a10", aktor: "u1", kata: "mengundang", objek: "Fajar Nugroho", keterangan: "ke ruang kerja Studio Lentera", jenis: "proyek", proyek: null, waktu: hari(-5, "10:00"), tujuan: "#/tim/u8" }
     ],
 
     warta: [
-      { id: "w1", judul: "Dimas menyebut Anda di tugas keranjang pesanan", pesan: "“@Sekar, apakah diskon anggota tampil sebelum atau sesudah pajak?”", jenis: "sebutan", dibaca: false, waktu: menitLalu(12), tujuan: "#/tugas", untuk: ["u3"] },
+      { id: "w1", judul: "Dimas menyebut Anda di obrolan Kasir Kopi Senja", pesan: "“@Sekar, apakah diskon anggota tampil sebelum atau sesudah pajak?”", jenis: "sebutan", dibaca: false, waktu: menitLalu(12), tujuan: "#/obrolan/c1", untuk: ["u3"] },
       { id: "w2", judul: "Tenggat hari ini: Rancang alur pembayaran QRIS", pesan: "Jatuh tempo pukul 17.00.", jenis: "tenggat", dibaca: false, waktu: hari(0, "08:00"), tujuan: "#/tugas", untuk: ["u3"] },
       { id: "w3", judul: "Tugas terlambat: Perbaiki galeri motif di layar ponsel", pesan: "Terlambat dua hari.", jenis: "tenggat", dibaca: false, waktu: hari(-1, "08:00"), tujuan: "#/tugas", untuk: ["u3", "u2"] },
-      { id: "w4", judul: "Citra menambahkan Anda ke Kampanye Ramadan Rempah Nusantara", pesan: "", jenis: "proyek", dibaca: true, waktu: hari(-1, "13:10"), tujuan: "#/proyek", untuk: ["u3"] },
+      { id: "w4", judul: "Citra menambahkan Anda ke Kampanye Ramadan Rempah Nusantara", pesan: "", jenis: "proyek", dibaca: true, waktu: hari(-1, "13:10"), tujuan: "#/proyek/p4", untuk: ["u3"] },
       { id: "w5", judul: "Tugas terlambat: Bangun komponen keranjang pesanan", pesan: "Ditugaskan kepada Dimas Hutagalung.", jenis: "tenggat", dibaca: false, waktu: hari(0, "08:00"), tujuan: "#/tugas", untuk: ["u2", "u1"] },
       { id: "w6", judul: "Nadia meminta tinjauan naskah cerita motif", pesan: "Draf pertama sudah ada di Pustaka.", jenis: "tinjauan", dibaca: false, waktu: menitLalu(47), tujuan: "#/pustaka", untuk: ["u2"] },
-      { id: "w7", judul: "Fajar Nugroho bergabung dengan Studio Lentera", pesan: "", jenis: "tim", dibaca: true, waktu: hari(-5, "10:05"), tujuan: "#/tim", untuk: ["u1", "u2", "u3"] },
+      { id: "w7", judul: "Fajar Nugroho bergabung dengan Studio Lentera", pesan: "", jenis: "tim", dibaca: true, waktu: hari(-5, "10:05"), tujuan: "#/tim/u8", untuk: ["u1", "u2", "u3"] },
       { id: "w8", judul: "Dua anggota belum melengkapi profil", pesan: "Yoga Saputra dan Fajar Nugroho.", jenis: "tim", dibaca: false, waktu: hari(-1, "09:00"), tujuan: "#/tim", untuk: ["u1"] }
     ],
 
+    // belumDibaca: jumlah pesan belum dibaca per pengguna. Judul obrolan pribadi diambil dari lawan bicara.
     percakapan: [
-      { id: "c1", jenis: "grup", judul: "Kasir Kopi Senja", anggota: ["u2", "u3", "u4", "u6", "u8"], pesanTerakhir: "Dimas: Keranjang sudah bisa ubah jumlah, tinggal diskon.", waktu: menitLalu(9), belumDibaca: 3 },
-      { id: "c2", jenis: "pribadi", judul: "Nadia Rahmawati", anggota: ["u5"], pesanTerakhir: "Sip, nanti kukirim draf keduanya sebelum makan siang.", waktu: menitLalu(51), belumDibaca: 1 },
-      { id: "c3", jenis: "grup", judul: "Seluruh Studio", anggota: ["u1", "u2", "u3", "u4", "u5", "u6", "u7", "u8"], pesanTerakhir: "Laras: Jumat ini makan siang bersama di Dago, ya.", waktu: hari(-1, "14:30"), belumDibaca: 0 },
-      { id: "c4", jenis: "pribadi", judul: "Bima Prasetyo", anggota: ["u2"], pesanTerakhir: "Besok ikut rapat klien pukul 10?", waktu: hari(-1, "17:12"), belumDibaca: 0 }
+      { id: "c1", jenis: "grup", judul: "Kasir Kopi Senja", anggota: ["u2", "u3", "u4", "u6", "u8"], belumDibaca: { u3: 3, u2: 3 } },
+      { id: "c2", jenis: "pribadi", judul: "", anggota: ["u3", "u5"], belumDibaca: { u3: 1 } },
+      { id: "c3", jenis: "grup", judul: "Seluruh Studio", anggota: ["u1", "u2", "u3", "u4", "u5", "u6", "u7", "u8"], belumDibaca: { u1: 0 } },
+      { id: "c4", jenis: "pribadi", judul: "", anggota: ["u3", "u2"], belumDibaca: {} },
+      { id: "c5", jenis: "grup", judul: "Batik Sekar Jagad", anggota: ["u2", "u3", "u4", "u5"], belumDibaca: { u2: 2 } },
+      { id: "c6", jenis: "pribadi", judul: "", anggota: ["u1", "u2"], belumDibaca: { u1: 1 } },
+      { id: "c7", jenis: "pribadi", judul: "", anggota: ["u1", "u7"], belumDibaca: {} }
+    ],
+
+    pesan: [
+      { id: "m1", obrolan: "c1", dari: "u2", teks: "Pagi semua. Hari ini fokus kita alur QRIS dan keranjang, ya.", waktu: hari(0, "08:40") },
+      { id: "m2", obrolan: "c1", dari: "u3", teks: "Siap. Alur QRIS versi 3 sudah kuunggah ke Pustaka, tinggal keadaan gagal bayar.", waktu: hari(0, "08:52") },
+      { id: "m3", obrolan: "c1", dari: "u6", teks: "Titik akhir laporan harian baru bisa kumulai lusa, setelah skema simpanan beres.", waktu: hari(0, "09:05") },
+      { id: "m4", obrolan: "c1", dari: "u8", teks: "Printer 58 mm dari gerai Dago sudah sampai di kantor. Besok kuuji cetak struknya.", waktu: menitLalu(64) },
+      { id: "m5", obrolan: "c1", dari: "u4", teks: "@Sekar, diskon anggota tampil sebelum atau sesudah pajak?", waktu: menitLalu(12) },
+      { id: "m6", obrolan: "c1", dari: "u4", teks: "Keranjang sudah bisa ubah jumlah, tinggal diskon.", waktu: menitLalu(9) },
+
+      { id: "m7", obrolan: "c2", dari: "u3", teks: "Nad, cerita motif Mega Mendung sudah sampai mana?", waktu: menitLalu(75) },
+      { id: "m8", obrolan: "c2", dari: "u5", teks: "Draf pertama sudah di Pustaka. Nadanya masih agak kaku di paragraf dua.", waktu: menitLalu(60) },
+      { id: "m9", obrolan: "c2", dari: "u3", teks: "Oke, kubaca sambil pilih foto produknya.", waktu: menitLalu(55) },
+      { id: "m10", obrolan: "c2", dari: "u5", teks: "Sip, nanti kukirim draf keduanya sebelum makan siang.", waktu: menitLalu(51) },
+
+      { id: "m11", obrolan: "c3", dari: "u1", teks: "Selamat datang, Fajar! Semoga betah di Lentera.", waktu: hari(-5, "10:10") },
+      { id: "m12", obrolan: "c3", dari: "u8", teks: "Terima kasih, Mbak Laras. Mohon bimbingannya, semua.", waktu: hari(-5, "10:14") },
+      { id: "m13", obrolan: "c3", dari: "u7", teks: "Aku cuti sampai pekan depan. Urusan Rempah Nusantara sementara lewat Nadia.", waktu: hari(-2, "09:00") },
+      { id: "m14", obrolan: "c3", dari: "u1", teks: "Jumat ini makan siang bersama di Dago, ya.", waktu: hari(-1, "14:30") },
+
+      { id: "m15", obrolan: "c4", dari: "u2", teks: "Kar, galeri motif di ponsel masih terpotong. Bisa diprioritaskan?", waktu: hari(-1, "16:48") },
+      { id: "m16", obrolan: "c4", dari: "u3", teks: "Bisa, kukerjakan setelah alur QRIS selesai sore ini.", waktu: hari(-1, "17:02") },
+      { id: "m17", obrolan: "c4", dari: "u2", teks: "Besok ikut rapat klien pukul 10?", waktu: hari(-1, "17:12") },
+
+      { id: "m18", obrolan: "c5", dari: "u5", teks: "Peta situs sudah final. Tiga menu utama: Katalog, Cerita Motif, Pengrajin.", waktu: hari(-2, "13:20") },
+      { id: "m19", obrolan: "c5", dari: "u4", teks: "Ongkos kirim JNE sudah tersambung di lingkungan uji. SiCepat menyusul.", waktu: menitLalu(140) },
+      { id: "m20", obrolan: "c5", dari: "u5", teks: "Mas Bima, mohon tinjau draf cerita motif sebelum rapat besok.", waktu: menitLalu(47) },
+
+      { id: "m21", obrolan: "c6", dari: "u2", teks: "Mbak, kontrak tambahan Kopi Senja untuk dua gerai baru sudah bisa disiapkan?", waktu: hari(-1, "11:30") },
+      { id: "m22", obrolan: "c6", dari: "u1", teks: "Sudah kukirim ke bagian hukum mereka kemarin.", waktu: hari(-1, "13:05") },
+      { id: "m23", obrolan: "c6", dari: "u2", teks: "Terima kasih. Satu lagi: Dimas terlambat di keranjang, mungkin perlu bantuan.", waktu: menitLalu(33) },
+
+      { id: "m24", obrolan: "c7", dari: "u7", teks: "Laras, aku cuti mulai lusa. Serah terima sudah kutulis di Pustaka.", waktu: hari(-3, "15:40") },
+      { id: "m25", obrolan: "c7", dari: "u1", teks: "Baik, selamat beristirahat.", waktu: hari(-3, "15:52") }
     ],
 
     berkas: [
@@ -129,7 +167,26 @@
       { id: "f3", nama: "skema-simpanan-anggota.pdf", tipe: "PDF", ukuran: 1240000, pemilik: "u6", diunggah: hari(-2, "15:45"), proyek: "p3" },
       { id: "f4", nama: "foto-produk-pilihan.zip", tipe: "Arsip", ukuran: 182000000, pemilik: "u3", diunggah: hari(-3, "10:20"), proyek: "p2" },
       { id: "f5", nama: "notulen-rapat-kopi-senja.pdf", tipe: "PDF", ukuran: 312000, pemilik: "u2", diunggah: hari(-4, "16:00"), proyek: "p1" },
-      { id: "f6", nama: "panduan-merek-studio-lentera.pdf", tipe: "PDF", ukuran: 9800000, pemilik: "u1", diunggah: hari(-30, "09:00"), proyek: null }
-    ]
+      { id: "f6", nama: "panduan-merek-studio-lentera.pdf", tipe: "PDF", ukuran: 9800000, pemilik: "u1", diunggah: hari(-30, "09:00"), proyek: null },
+      { id: "f7", nama: "sketsa-keranjang-pesanan.png", tipe: "Gambar", ukuran: 2140000, pemilik: "u3", diunggah: hari(-1, "11:15"), proyek: "p1" },
+      { id: "f8", nama: "naskah-hampers-lebaran.docx", tipe: "Dokumen", ukuran: 64000, pemilik: "u5", diunggah: hari(-1, "15:30"), proyek: "p4" },
+      { id: "f9", nama: "ilustrasi-rempah-sketsa.png", tipe: "Gambar", ukuran: 3560000, pemilik: "u3", diunggah: hari(-2, "09:40"), proyek: "p4" },
+      { id: "f10", nama: "glosarium-koperasi.docx", tipe: "Dokumen", ukuran: 41000, pemilik: "u5", diunggah: hari(-4, "11:30"), proyek: "p3" },
+      { id: "f11", nama: "rekap-uji-printer-termal.xlsx", tipe: "Lembar kerja", ukuran: 118000, pemilik: "u8", diunggah: hari(-6, "14:05"), proyek: "p1" },
+      { id: "f12", nama: "templat-notulen-rapat.docx", tipe: "Dokumen", ukuran: 28000, pemilik: "u1", diunggah: hari(-45, "10:00"), proyek: null }
+    ],
+
+    tipeBerkas: ["Dokumen", "PDF", "Gambar", "Figma", "Lembar kerja", "Arsip"],
+
+    // Jenis warta dan nilai awal preferensi pemberitahuan.
+    jenisWarta: [
+      { id: "sebutan", label: "Sebutan", ket: "Saat seseorang menyebut nama Anda", ikon: "at-sign", aktif: true },
+      { id: "tenggat", label: "Tenggat", ket: "Tugas yang jatuh tempo atau terlambat", ikon: "clock", aktif: true },
+      { id: "tinjauan", label: "Tinjauan", ket: "Permintaan untuk meninjau pekerjaan", ikon: "eye", aktif: true },
+      { id: "proyek", label: "Proyek", ket: "Anda ditambahkan ke proyek atau proyek berubah", ikon: "folder-kanban", aktif: true },
+      { id: "tim", label: "Tim", ket: "Anggota baru dan kabar ruang kerja", ikon: "users", aktif: false }
+    ],
+
+    warnaAvatar: ["#f2c4a8", "#bcd9c4", "#d9c9f0", "#bcd6ee", "#f3dc9a", "#c7e3df", "#f0c2cf", "#d8dcc0"]
   };
 })();
