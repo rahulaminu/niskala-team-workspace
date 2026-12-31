@@ -1,0 +1,126 @@
+/* Niskala — token gaya. Tiga arah desain berbagi nama token yang sama. */
+
+/* ===== Arah A — "Harian": kertas hangat, tinta nila, aksen merah bata ===== */
+:root,
+html[data-arah="a"] {
+  --bg: #f3eee3;
+  --bg-sunk: #e9e2d2;
+  --surface: #fbf8f1;
+  --ink: #1a1d36;
+  --ink-2: #44475f;
+  --ink-3: #62657b;
+  --line: rgba(26, 29, 54, 0.18);
+  --line-strong: #1a1d36;
+  --accent: #c23f1a;
+  --accent-ink: #ffffff;
+  --accent-soft: #f5dccd;
+  --ok: #24614a;
+  --ok-soft: #d6e8dc;
+  --warn: #875600;
+  --warn-soft: #f4e3b8;
+  --danger: #a8221b;
+  --danger-soft: #f6d9d3;
+  --focus: #1f4fd8;
+  --cover-bg: #1a1d36;
+  --cover-ink: #f3eee3;
+  --cover-accent: #f08a62;
+
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --r-pill: 999px;
+  --shadow: 0 1px 0 rgba(26, 29, 54, 0.08);
+  --shadow-pop: 0 18px 40px -18px rgba(26, 29, 54, 0.45), 0 0 0 1px rgba(26, 29, 54, 0.9);
+
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --display-weight: 600;
+  --display-tracking: -0.02em;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px;
+  --t-xs: 0.72rem; --t-sm: 0.84rem; --t-md: 0.95rem; --t-lg: 1.15rem; --t-xl: 1.5rem;
+  --t-2xl: clamp(1.7rem, 1.2rem + 2vw, 2.4rem);
+  --t-3xl: clamp(2.1rem, 1.3rem + 3.6vw, 3.9rem);
+  --side-w: 256px;
+  --rail-w: 72px;
+  --top-h: 64px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ===== Arah B — "Konsol": gelap, padat, monospace, aksen hijau limau ===== */
+html[data-arah="b"] {
+  --bg: #0d1014;
+  --bg-sunk: #090b0e;
+  --surface: #151a21;
+  --ink: #eef1f4;
+  --ink-2: #b9c1cc;
+  --ink-3: #8d97a6;
+  --line: rgba(238, 241, 244, 0.14);
+  --line-strong: rgba(238, 241, 244, 0.42);
+  --accent: #c8f560;
+  --accent-ink: #10140a;
+  --accent-soft: rgba(200, 245, 96, 0.14);
+  --ok: #6ee7a8;
+  --ok-soft: rgba(110, 231, 168, 0.14);
+  --warn: #f5c451;
+  --warn-soft: rgba(245, 196, 81, 0.14);
+  --danger: #ff9385;
+  --danger-soft: rgba(255, 147, 133, 0.14);
+  --focus: #8fc0ff;
+  --cover-bg: #151a21;
+  --cover-ink: #eef1f4;
+  --cover-accent: #c8f560;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --shadow: none;
+  --shadow-pop: 0 24px 60px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(238, 241, 244, 0.22);
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Instrument Sans", system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.03em;
+  color-scheme: dark;
+}
+
+/* ===== Arah C — "Meja": lembut, berwarna, ubin bulat dan catatan tempel ===== */
+html[data-arah="c"] {
+  --bg: #fff5ea;
+  --bg-sunk: #f9e9d8;
+  --surface: #ffffff;
+  --ink: #2a1b3d;
+  --ink-2: #51426a;
+  --ink-3: #6c5d84;
+  --line: rgba(42, 27, 61, 0.13);
+  --line-strong: rgba(42, 27, 61, 0.55);
+  --accent: #6233e0;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6dcff;
+  --ok: #14664a;
+  --ok-soft: #cdf0dc;
+  --warn: #7d5200;
+  --warn-soft: #ffe89a;
+  --danger: #a81f3a;
+  --danger-soft: #ffd9de;
+  --focus: #6233e0;
+  --cover-bg: #6233e0;
+  --cover-ink: #ffffff;
+  --cover-accent: #ffe89a;
+  --tile-peach: #ffd3b8;
+  --tile-mint: #c9f0d8;
+  --tile-butter: #ffe89a;
+  --tile-lilac: #ddd2ff;
+  --tile-sky: #cde6ff;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 28px;
+  --shadow: 0 2px 0 rgba(42, 27, 61, 0.06), 0 14px 30px -22px rgba(42, 27, 61, 0.5);
+  --shadow-pop: 0 30px 60px -24px rgba(42, 27, 61, 0.55), 0 0 0 1px rgba(42, 27, 61, 0.1);
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --display-weight: 800;
+  --display-tracking: -0.035em;
+}

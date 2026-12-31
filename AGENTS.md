@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Niskala prototype
+- The product prototype lives in `public/prototype/` as plain HTML, CSS and vanilla JavaScript (classic scripts, no build step, no framework). Why: the user requires a static, framework-free design prototype.
+- The TanStack app is only a host: `src/routes/index.tsx` redirects `/` to `/prototype/index.html`. Do not move prototype UI into React.
+- All dummy data stays in `public/prototype/js/data.js`; other scripts read it through `N.db`. Why: single source of fictional data.
+- Design directions are token sets on `html[data-arah]` in `css/tokens.css`; never put a `data-arah` attribute on other elements. Why: it would re-scope theme tokens.

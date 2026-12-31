@@ -1,23 +1,32 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+// Prototipe Niskala adalah berkas statis (HTML, CSS, JavaScript polos) di
+// public/prototype/. Rute ini hanya mengarahkan pengunjung ke sana.
+const PROTOTYPE_URL = "/prototype/index.html";
+
 export const Route = createFileRoute("/")({
+  beforeLoad: () => {
+    throw redirect({ href: PROTOTYPE_URL, reloadDocument: true });
+  },
+  head: () => ({
+    meta: [
+      { title: "Niskala — Ruang kerja tim" },
+      { name: "description", content: "Prototipe desain Niskala, aplikasi kolaborasi tim." },
+      { property: "og:title", content: "Niskala — Ruang kerja tim" },
+      { property: "og:description", content: "Prototipe desain Niskala, aplikasi kolaborasi tim." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="flex min-h-screen items-center justify-center p-6">
+      <a href={PROTOTYPE_URL} className="underline">
+        Buka prototipe Niskala
+      </a>
+    </main>
   );
 }
