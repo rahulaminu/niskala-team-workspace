@@ -6,31 +6,36 @@
   var pertama = true;
 
   function ruteKini() { return (location.hash.replace(/^#\/?/, "").split("/")[0] || "").toLowerCase(); }
+  function paramKini() {
+    var p = location.hash.replace(/^#\/?/, "").split("/");
+    return { nama: (p[0] || "").toLowerCase(), id: p[1] || null };
+  }
+  N.rute = paramKini;
 
   function arahkan() {
-    var rute = ruteKini();
+    var rute = paramKini();
     var saya = N.sesi.saya();
     N.tutupDialog();
 
     if (!saya) {
-      if (rute !== "masuk" && rute !== "daftar") { location.replace("#/masuk"); return; }
-      document.title = (rute === "daftar" ? "Daftar" : "Masuk") + " — Niskala";
-      (rute === "daftar" ? N.layarDaftar : N.layarMasuk)(app);
+      if (rute.nama !== "masuk" && rute.nama !== "daftar") { location.replace("#/masuk"); return; }
+      document.title = (rute.nama === "daftar" ? "Daftar" : "Masuk") + " — Niskala";
+      (rute.nama === "daftar" ? N.layarDaftar : N.layarMasuk)(app);
       if (!pertama) N.$("#utama").focus({ preventScroll: true });
       pertama = false;
       return;
     }
-    if (rute === "masuk" || rute === "daftar" || !rute) { location.replace("#/beranda"); return; }
-    var dikenal = rute === "beranda" || N.TAHAP[rute];
-    if (!dikenal) { location.replace("#/beranda"); return; }
+    if (rute.nama === "masuk" || rute.nama === "daftar" || !rute.nama) { location.replace("#/beranda"); return; }
+    var layar = N.LAYAR[rute.nama + (rute.id ? ":id" : "")] || N.LAYAR[rute.nama];
+    if (rute.nama !== "beranda" && !layar) { location.replace("#/beranda"); return; }
 
     var utama;
-    if (N.cangkang.terpasang()) { utama = N.$("#utama"); N.cangkang.tutupLaci(); N.cangkang.tutupPop(); N.cangkang.tandai(rute); }
-    else utama = N.cangkang.pasang(app, rute);
+    if (N.cangkang.terpasang()) { utama = N.$("#utama"); N.cangkang.tutupLaci(); N.cangkang.tutupPop(); N.cangkang.tandai(rute.nama); }
+    else utama = N.cangkang.pasang(app, rute.nama);
 
     document.title = N.$("#atas-judul").textContent + " — Niskala";
-    if (rute === "beranda") N.layarBeranda(utama);
-    else N.layarTahap(utama, rute);
+    if (rute.nama === "beranda") N.layarBeranda(utama);
+    else layar(utama, rute);
     window.scrollTo(0, 0);
     if (!pertama) utama.focus({ preventScroll: true });
     pertama = false;
@@ -39,10 +44,10 @@
   function muatUlangLayar() {
     N.cangkang.tandai(ruteKini());
     if (N.beranda.aktif()) N.beranda.muat();
+    else if (N.layarAktif) N.layarAktif.muat();
   }
 
   var AKSI = {
-    arah: function (el) { N.beranda.gantiArah(el.getAttribute("data-pilih")); },
     segarkan: function () { N.beranda.muat({ umpan: true }); },
     "buka-tugas": function (el) { N.bukaTugas(el.getAttribute("data-id"), el); },
     "tutup-dialog": function () { N.tutupDialog(); },
@@ -106,7 +111,10 @@
     var pop = ev.target.closest("[data-pop]");
     if (pop) { N.cangkang.tukarPop(pop); return; }
     var el = ev.target.closest("[data-aksi]");
-    if (el && AKSI[el.getAttribute("data-aksi")]) { AKSI[el.getAttribute("data-aksi")](el); return; }
+    if (el) {
+      var aksi = el.getAttribute("data-aksi"), jalankan = AKSI[aksi] || N.AKSI[aksi];
+      if (jalankan) { jalankan(el); return; }
+    }
     if (N.cangkang.terpasang()) {
       if (!ev.target.closest(".pop-wadah") || ev.target.closest(".pop a")) N.cangkang.tutupPop();
       if (ev.target.closest(".sisi a")) N.cangkang.tutupLaci();

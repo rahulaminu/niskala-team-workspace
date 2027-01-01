@@ -4,7 +4,7 @@
   var N = window.N, e = N.esc, ik = N.ikon, ui = N.ui;
   var URUT = ["todo", "doing", "done"];
 
-  function segar() { if (N.layarAktif) N.layarAktif.muat({ senyap: true }); N.cangkang.tandai(N.rute().nama); }
+  function segar() { if (N.beranda && N.beranda.aktif()) N.beranda.muat({ senyap: true }); else if (N.layarAktif) N.layarAktif.muat({ senyap: true }); N.cangkang.tandai(N.rute().nama); }
 
   /* ---------- Formulir buat/ubah tugas ---------- */
   N.formTugas = function (o) {
@@ -111,10 +111,13 @@
   /* ---------- Layar papan ---------- */
   var papanAktif = null; // { el, pindah }
 
-  N.LAYAR.tugas = function (akar, idProyek) {
+  N.LAYAR.tugas = function (akar, param) { var idProyek = typeof param === "string" ? param : param && param.id || null;
     var el = ui.bingkai(akar, "lt");
-    var st = { d: null, tab: "todo", sementara: {}, saring: { q: "", proyek: idProyek && N.proyek(idProyek) ? idProyek : "", penerima: "", prioritas: "" } };
     var saya = N.sesi.saya();
+    var fokus = idProyek === "terlambat" || idProyek === "pekan-ini" ? idProyek : "";
+    var tabAwal = idProyek === "doing" ? "doing" : "todo";
+    var penerimaAwal = (fokus || idProyek === "doing") && saya.peran === "anggota" ? saya.id : "";
+    var st = { d: null, tab: tabAwal, sementara: {}, saring: { q: "", proyek: idProyek && N.proyek(idProyek) ? idProyek : "", penerima: penerimaAwal, prioritas: "", fokus: fokus } };
 
     function statusKini(t) { return st.sementara[t.id] || t.status; }
     function tersaring() {
@@ -123,10 +126,12 @@
         if (s.proyek && t.proyek !== s.proyek) return false;
         if (s.penerima && t.penerima !== s.penerima) return false;
         if (s.prioritas && t.prioritas !== s.prioritas) return false;
+        if (s.fokus === "terlambat" && (statusKini(t) === "done" || !t.tenggat || N.tgl.selisihHari(t.tenggat) >= 0)) return false;
+        if (s.fokus === "pekan-ini" && (statusKini(t) === "done" || !t.tenggat || N.tgl.selisihHari(t.tenggat) < 0 || N.tgl.selisihHari(t.tenggat) > 7)) return false;
         return !q || t.judul.toLowerCase().indexOf(q) > -1 || (t.deskripsi || "").toLowerCase().indexOf(q) > -1;
       });
     }
-    function adaSaring() { var s = st.saring; return !!(s.q || s.proyek || s.penerima || s.prioritas); }
+    function adaSaring() { var s = st.saring; return !!(s.q || s.proyek || s.penerima || s.prioritas || s.fokus); }
     function urut(a, b) {
       var p = { tinggi: 0, sedang: 1, rendah: 2 };
       return (a.tenggat ? new Date(a.tenggat) : 9e15) - (b.tenggat ? new Date(b.tenggat) : 9e15) || p[a.prioritas] - p[b.prioritas];
@@ -179,7 +184,8 @@
     function ringkas() {
       var semua = tersaring(), buka = semua.filter(function (t) { return statusKini(t) !== "done"; });
       var telat = buka.filter(function (t) { return t.tenggat && N.tgl.selisihHari(t.tenggat) < 0; }).length;
-      N.$("#lt-ringkas", el).textContent = semua.length + " tugas ditampilkan · " + buka.length + " terbuka" + (telat ? " · " + telat + " terlambat" : "");
+      var labelFokus = st.saring.fokus === "terlambat" ? " · Saringan: Terlambat" : st.saring.fokus === "pekan-ini" ? " · Saringan: Tenggat pekan ini" : "";
+      N.$("#lt-ringkas", el).textContent = semua.length + " tugas ditampilkan · " + buka.length + " terbuka" + (telat ? " · " + telat + " terlambat" : "") + labelFokus;
     }
     function pindah(id, status, fokus) {
       var t = N.tugas(id);
@@ -216,7 +222,7 @@
       if (!b) return;
       if (b.getAttribute("data-lokal") === "pindah") { N.cangkang.tutupPop(); pindah(b.getAttribute("data-id"), b.getAttribute("data-status"), true); }
       if (b.getAttribute("data-lokal") === "ulang") {
-        st.saring = { q: "", proyek: "", penerima: "", prioritas: "" };
+        st.saring = { q: "", proyek: "", penerima: "", prioritas: "", fokus: "" };
         N.$$("[data-saring]", el).forEach(function (x) { x.value = ""; });
         gambarPapan(); ringkas();
         N.$('[data-saring="q"]', el).focus();

@@ -14,17 +14,6 @@
     { id: "pengaturan", label: "Pengaturan", ikon: "settings" }
   ];
 
-  // Layar yang dibangun setelah umpan balik atas arah desain.
-  N.TAHAP = {
-    obrolan: { judul: "Obrolan", lede: "Percakapan pribadi dan grup untuk seluruh tim.", isi: ["Daftar percakapan dengan pesan terakhir, waktu, dan jumlah belum dibaca", "Tampilan pesan berurutan dengan identitas pengirim di grup", "Kotak tulis dengan status mengirim, gagal, dan kirim ulang"] },
-    pustaka: { judul: "Pustaka", lede: "Tempat semua berkas proyek tersimpan dan mudah dicari.", isi: ["Tabel dan kisi berkas: nama, tipe, ukuran, pemilik, waktu unggah, proyek", "Cari, saring, unggah dengan kemajuan, pratinjau, dan unduh", "Konfirmasi sebelum menghapus berkas"] },
-    proyek: { judul: "Proyek", lede: "Daftar proyek dan rincian tiap proyek.", isi: ["Daftar proyek dengan status, pemilik, anggota, dan kemajuan", "Rincian proyek: informasi, anggota, tugas, dan aktivitas", "Buat, ubah, dan arsipkan proyek sesuai peran"] },
-    tugas: { judul: "Tugas", lede: "Papan Kanban dengan tiga kolom: Akan Dikerjakan, Sedang Dikerjakan, Selesai.", isi: ["Seret dan lepas kartu antarkolom, juga lewat papan ketik", "Kolom tugas: judul, deskripsi, status, penerima, prioritas, tenggat, proyek", "Saring menurut proyek, penerima, dan prioritas"] },
-    warta: { judul: "Warta", lede: "Pemberitahuan tentang sebutan, tenggat, dan perubahan proyek.", isi: ["Daftar warta dengan jenis, waktu, dan status dibaca", "Saring yang belum dibaca; tandai satu atau semua sebagai dibaca", "Lencana jumlah belum dibaca ikut diperbarui"] },
-    tim: { judul: "Tim", lede: "Direktori anggota Studio Lentera dan profil tiap anggota.", isi: ["Kisi anggota dengan nama, jabatan, dan peran", "Cari dan saring menurut peran", "Profil anggota: proyek yang diikuti dan tugas terbuka"] },
-    profil: { judul: "Profil Saya", lede: "Informasi diri yang terlihat oleh rekan satu tim.", isi: ["Nama, jabatan, dan foto profil", "Ubah profil dengan validasi dan umpan balik simpan", "Ringkasan proyek dan tugas Anda"] },
-    pengaturan: { judul: "Pengaturan", lede: "Preferensi akun, pemberitahuan, dan keamanan.", isi: ["Preferensi pemberitahuan per jenis warta", "Ubah kata sandi", "Perubahan bertahan setelah halaman dimuat ulang"] }
-  };
 
   function lencana(n, label) { return n ? '<span class="lencana" aria-label="' + n + " " + label + '">' + n + "</span>" : ""; }
 
@@ -56,6 +45,37 @@
     var s = N.SKENARIO.filter(function (x) { return x.id === N.skenario(); })[0];
     return ik("flask-conical") + "<span>Mode tiruan · </span>" + s.label;
   }
+  function htmlWartaPop() {
+    var belum = N.skenario() === "kosong" ? [] : N.wartaSaya().filter(function (w) { return !w.dibaca; }).sort(function (a, b) { return new Date(b.waktu) - new Date(a.waktu); });
+    var isi = belum.length ? belum.slice(0, 6).map(function (w) {
+      var j = N.db.jenisWarta.filter(function (x) { return x.id === w.jenis; })[0];
+      var aman = /^#\//.test(w.tujuan || "") ? w.tujuan : "#/warta";
+      return '<a class="pop__item pop__warta-item" href="' + e(aman) + '" data-aksi="pop-warta-baca" data-id="' + e(w.id) + '">' +
+        '<span class="pop__warta-ikon">' + ik(j ? j.ikon : "bell") + "</span>" +
+        '<span class="pop__warta-teks"><strong>' + e(w.judul) + "</strong>" +
+        (w.pesan ? "<small>" + e(w.pesan) + "</small>" : "") +
+        '<span class="pop__warta-waktu">' + e(N.tgl.lalu(w.waktu)) + "</span></span></a>";
+    }).join("") : '<p class="pop__catatan" role="status">Tidak ada warta belum dibaca.</p>';
+    return '<div class="pop__kepala"><p class="mono pop__judul">Belum dibaca' + (belum.length ? " (" + belum.length + ")" : "") + "</p>" +
+      (belum.length ? '<button type="button" class="pop__tautan" data-aksi="pop-warta-semua">Tandai semua</button>' : "") + "</div>" +
+      '<div class="pop__warta-daftar">' + isi + "</div>" +
+      '<div class="pop__garis"></div><a class="pop__item" href="#/warta">' + ik("bell") + "Lihat semua warta</a>";
+  }
+  N.AKSI["pop-warta-baca"] = function (el) {
+    var id = el.getAttribute("data-id");
+    N.cangkang.tutupPop();
+    N.api.warta.baca(id, true).then(function () {
+      N.cangkang.tandai(N.rute().nama);
+      if (N.rute().nama === "warta" && N.layarAktif) N.layarAktif.muat({ senyap: true });
+    }).catch(function () {});
+  };
+  N.AKSI["pop-warta-semua"] = function () {
+    N.api.warta.bacaSemua().then(function () {
+      N.cangkang.tandai(N.rute().nama);
+      if (N.rute().nama === "warta" && N.layarAktif) N.layarAktif.muat({ senyap: true });
+      N.toast("Semua warta ditandai dibaca.");
+    }).catch(function (err) { N.toast(err.pesan || "Gagal menandai warta.", { galat: true }); });
+  };
 
   N.cangkang = {
     pasang: function (akar, rute) {
@@ -81,7 +101,8 @@
               '<button type="button" class="atas__tombol atas__tombol-cari" data-aksi="cari-buka" aria-label="Cari">' + ik("search") + "</button>" +
               '<div class="pop-wadah"><button type="button" class="tiruan" id="tiruan-tombol" data-pop="pop-tiruan" aria-expanded="false" aria-haspopup="true" aria-label="Mode tiruan: ubah keadaan data">' + labelTiruan() + "</button>" +
                 '<div class="pop" id="pop-tiruan" hidden>' + htmlTiruan() + "</div></div>" +
-              '<a class="atas__tombol" id="atas-warta" href="#/warta"></a>' +
+              '<div class="pop-wadah"><button type="button" class="atas__tombol" id="atas-warta" data-pop="pop-warta" aria-expanded="false" aria-haspopup="true"></button>' +
+                '<div class="pop pop--warta" id="pop-warta" hidden></div></div>' +
               '<div class="pop-wadah"><button type="button" class="atas__tombol atas__saya" data-pop="pop-saya" aria-expanded="false" aria-haspopup="true" aria-label="Menu akun ' + e(saya.nama) + '">' + N.avatar(saya, 36) + "</button>" +
                 '<div class="pop" id="pop-saya" hidden><div style="padding:8px 10px 10px"><strong>' + e(saya.nama) + '</strong><br><span style="color:var(--ink-3);font-size:var(--t-sm)">' + e(saya.jabatan) + " · " + e(N.db.peran[saya.peran]) + '</span></div><div class="pop__garis"></div>' +
                 '<a class="pop__item" href="#/profil">' + ik("user") + 'Profil Saya</a><a class="pop__item" href="#/pengaturan">' + ik("settings") + "Pengaturan</a>" +
@@ -101,11 +122,13 @@
       nav.innerHTML = htmlNav(rute);
       N.$("#tabbar").innerHTML = htmlTab(rute);
       var n = N.NAV.filter(function (x) { return x.id === rute; })[0];
-      N.$("#atas-judul").textContent = n ? n.label : (N.TAHAP[rute] || {}).judul || "Niskala";
+      N.$("#atas-judul").textContent = n ? n.label : "Niskala";
       var w = N.hitungLencana().warta;
       var bel = N.$("#atas-warta");
       bel.setAttribute("aria-label", "Warta" + (w ? ", " + w + " belum dibaca" : ""));
       bel.innerHTML = ik("bell") + (w ? '<span class="lencana" aria-hidden="true">' + w + "</span>" : "");
+      var popWarta = N.$("#pop-warta");
+      if (popWarta) popWarta.innerHTML = htmlWartaPop();
       N.$("#tiruan-tombol").innerHTML = labelTiruan();
       N.$("#pop-tiruan").innerHTML = htmlTiruan();
     },
@@ -151,9 +174,9 @@
       var butir = [];
       N.NAV.forEach(function (n) { if (cocok(n.label)) butir.push({ ikon: n.ikon, judul: n.label, ket: "Halaman", href: "#/" + n.id }); });
       if (!kosong) {
-        N.db.proyek.forEach(function (p) { if (cocok(p.nama) || cocok(p.klien)) butir.push({ ikon: "folder-kanban", judul: p.nama, ket: "Proyek · " + p.klien, href: "#/proyek" }); });
-        N.db.tugas.forEach(function (t) { if (cocok(t.judul)) butir.push({ ikon: "square-kanban", judul: t.judul, ket: "Tugas · " + N.proyek(t.proyek).nama, tugas: t.id }); });
-        N.db.pengguna.forEach(function (u) { if (cocok(u.nama) || cocok(u.jabatan)) butir.push({ ikon: "user", judul: u.nama, ket: "Anggota · " + u.jabatan, href: "#/tim" }); });
+        N.db.proyek.forEach(function (p) { if (cocok(p.nama) || cocok(p.klien)) butir.push({ ikon: "folder-kanban", judul: p.nama, ket: "Proyek · " + p.klien, href: "#/proyek/" + p.id }); });
+        N.db.tugas.forEach(function (t) { if (cocok(t.judul)) butir.push({ ikon: "square-kanban", judul: t.judul, ket: "Tugas · " + (N.proyek(t.proyek) || {}).nama, tugas: t.id }); });
+        N.db.pengguna.forEach(function (u) { if (cocok(u.nama) || cocok(u.jabatan)) butir.push({ ikon: "user", judul: u.nama, ket: "Anggota · " + u.jabatan, href: "#/tim/" + u.id }); });
       }
       butir = butir.slice(0, 8);
       hasil.innerHTML = butir.length
@@ -184,15 +207,4 @@
     });
   }
 
-  /* ---------- Halaman tahap berikutnya ---------- */
-  N.layarTahap = function (akar, rute) {
-    var t = N.TAHAP[rute];
-    akar.innerHTML = '<div class="tahap"><header class="tahap__kepala"><p class="mono" style="color:var(--ink-3)">Tahap berikutnya · belum dibangun</p>' +
-      '<h1 class="display tahap__judul">' + e(t.judul) + '</h1><p class="tahap__lede">' + e(t.lede) + "</p></header>" +
-      '<div><p class="mono" style="color:var(--ink-3);margin-bottom:4px">Rencana isi layar</p><ol class="tahap__daftar">' + t.isi.map(function (x, i) {
-        return '<li><span class="mono">' + ("0" + (i + 1)).slice(-2) + "</span><span>" + e(x) + "</span></li>";
-      }).join("") + "</ol></div>" +
-      '<p class="tahap__catatan">' + ik("hammer") + "<span>Layar ini dikerjakan setelah arah desain Beranda dipilih, supaya seluruh layar mengikuti gaya yang sama.</span></p>" +
-      '<div><a class="btn btn--utama" href="#/beranda">' + ik("arrow-right") + "Kembali ke Beranda</a></div></div>";
-  };
 })();

@@ -1,4 +1,4 @@
-/* Niskala — layar Masuk (dan pemberitahuan Daftar). */
+/* Niskala — layar Masuk dan Daftar. */
 (function () {
   "use strict";
   var N = window.N;
@@ -115,11 +115,36 @@
   };
 
   N.layarDaftar = function (akar) {
+    var ui = N.ui;
+    var o = { id: "daftar", kolom: [
+      { nama: "nama", label: "Nama lengkap", wajib: true, fokus: true, placeholder: "Nama lengkap" },
+      { nama: "jabatan", label: "Jabatan", placeholder: "Misalnya Desainer Produk" },
+      { nama: "email", label: "Surel", jenis: "email", wajib: true, placeholder: "nama@lentera.studio" },
+      { nama: "sandi", label: "Kata sandi", jenis: "sandi", wajib: true, periksa: function (v) { return v.length < 6 ? "Kata sandi minimal 6 karakter." : ""; }, bantuan: "Minimal 6 karakter." },
+      { nama: "konfirmasi", label: "Konfirmasi kata sandi", jenis: "sandi", wajib: true }
+    ] };
+
     akar.innerHTML = '<div class="masuk">' + sampul() +
-      '<main class="masuk__panel" id="utama" tabindex="-1"><div class="masuk__form">' +
-        '<div><p class="mono" style="color:var(--ink-3);margin-bottom:8px">Tahap berikutnya</p><h2 class="display masuk__judul">Pendaftaran belum dibangun</h2>' +
-        '<p class="masuk__sub">Layar Daftar dikerjakan setelah arah desain disetujui. Isinya: nama lengkap, email, kata sandi dengan penunjuk kekuatan, dan persetujuan ketentuan.</p></div>' +
-        '<a class="btn btn--utama btn--penuh" href="#/masuk">' + N.ikon("arrow-right") + "Kembali ke Masuk</a>" +
-      "</div></main></div>";
+      '<main class="masuk__panel" id="utama" tabindex="-1"><form class="masuk__form" novalidate>' +
+        '<div><h2 class="display masuk__judul">Buat akun baru</h2><p class="masuk__sub">Bergabung dengan ' + N.esc(N.db.ruangKerja.nama) + ".</p></div>" +
+        ui.form.html(o) +
+        '<label class="centang"><input type="checkbox" id="daftar-setuju"> Saya menyetujui ketentuan ruang kerja</label>' +
+        '<button type="submit" class="btn btn--utama btn--penuh" id="daftar-kirim">Daftar' + N.ikon("arrow-right") + "</button>" +
+        '<p class="masuk__kaki">Sudah punya akun? <a href="#/masuk">Masuk</a></p>' +
+      "</form></main></div>";
+
+    var form = N.$("form", akar);
+    ui.form.pasang(form, Object.assign({}, o, {
+      simpan: function (d) {
+        if (!N.$("#daftar-setuju", form).checked) return Promise.reject({ status: 422, pesan: "Setujui ketentuan ruang kerja untuk melanjutkan." });
+        if (d.sandi !== d.konfirmasi) return Promise.reject({ status: 422, pesan: "Kata sandi tidak cocok.", kolom: { konfirmasi: "Ketik kembali kata sandi dengan sama." } });
+        return N.api.daftar(d);
+      },
+      berhasil: function (u) {
+        N.sesi.mulai(u.id, true);
+        location.hash = "#/beranda";
+        N.toast("Selamat datang, " + u.panggilan + ". Akun Anda sudah dibuat.");
+      }
+    }));
   };
 })();

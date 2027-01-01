@@ -51,7 +51,7 @@
     N.api.obrolan.buat({ jenis: "pribadi", dengan: el.getAttribute("data-id") }).then(function (c) { location.hash = "#/obrolan/" + c.id; }).catch(ui.gagal);
   };
 
-  N.LAYAR.obrolan = function (akar, id) {
+  N.LAYAR.obrolan = function (akar, param) { var id = typeof param === "string" ? param : param && param.id || null;
     if (st && document.contains(st.el)) { st.pilih(id); return; }
     var el = ui.bingkai(akar, "lo"), saya = N.sesi.saya();
     st = { el: el, d: null, id: id || null, q: "", jenis: "semua", tertunda: {}, pilih: pilih, segarDaftar: segarDaftar };
