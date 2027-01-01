@@ -35,8 +35,10 @@
 
   function gambarDaftar() {
     var arr = tersaring(), belum = daftar.filter(function (w) { return !w.dibaca; }).length;
-    N.$("#lw-jumlah", el).textContent = arr.length + " warta" + (belum ? " · " + belum + " belum dibaca" : "");
+    N.$("#lw-jumlah", el).textContent = arr.length + " warta ditampilkan" + (belum ? " · " + belum + " belum dibaca" : "");
     N.$("#lw-baca-semua", el).hidden = !belum;
+    var ulang = N.$("#lw-ulang", el);
+    if (ulang) ulang.hidden = !(st.jenis || st.belum);
     N.$("#lw-daftar", el).innerHTML = arr.length ? arr.map(baris).join("")
       : '<p class="da-kosong">' + ik("bell-off") + " Tidak ada warta yang cocok.</p>";
   }
@@ -66,6 +68,13 @@
         gambarDaftar(); N.cangkang.tandai("warta");
         N.toast("Semua warta ditandai dibaca.");
       }).catch(ui.gagal);
+      return;
+    }
+    if (ev.target.closest('[data-lokal="ulang"]')) {
+      st.jenis = ""; st.belum = false;
+      N.$$('[data-seg="jenis"]', el).forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-nilai") === "")); });
+      N.$$('[data-seg="belum"]', el).forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-nilai") === "0")); });
+      gambarDaftar();
     }
   });
 
@@ -75,26 +84,24 @@
     kerangka: ui.kerangka(5, 72),
     gambar: function (d) {
       daftar = d;
-      var pilihan = [["", "Semua"]].concat(N.db.jenisWarta.map(function (j) { return [j.id, j.label]; }));
+      var jmlJenis = function (j) { return j ? d.filter(function (w) { return w.jenis === j; }).length : d.length; };
+      var jmlBelum = d.filter(function (w) { return !w.dibaca; }).length;
+      var pilihan = [["", "Semua", jmlJenis("")]].concat(N.db.jenisWarta.map(function (j) { return [j.id, j.label, jmlJenis(j.id)]; }));
       el.innerHTML = ui.kepala({
-        pita: ["Warta", d.filter(function (w) { return !w.dibaca; }).length + " belum dibaca"],
+        pita: ["Warta", jmlBelum + " belum dibaca"],
         judul: "Warta",
         lede: "Pemberitahuan tentang sebutan, tenggat, tinjauan, dan perubahan di ruang kerja."
       }) +
-      '<div class="layar__isi"><div class="kb kb-2">' +
-        '<div class="da-samping">' +
-          '<div class="da-rubrik"><h2><span class="mono">1</span> saring</h2></div>' +
-          '<div class="form">' +
-            '<div class="saring"><span class="mono">Jenis</span>' + ui.segmen("jenis", "Jenis warta", pilihan, st.jenis) + "</div>" +
-            '<div class="saring"><span class="mono">Status</span>' + ui.segmen("belum", "Status baca", [["0", "Semua"], ["1", "Belum dibaca"]], st.belum ? "1" : "0") + "</div>" +
-          "</div>" +
-        "</div>" +
-        '<div class="da-kolom">' +
-          '<div class="da-rubrik"><h2><span class="mono">2</span> <span id="lw-jumlah"></span></h2>' +
-            '<button type="button" id="lw-baca-semua" class="btn btn--tenang btn--kecil" data-aksi="warta-baca-semua">' + ik("check-check") + "Tandai semua dibaca</button></div>" +
-          '<div id="lw-daftar" class="kb-kol"></div>' +
-        "</div>" +
-      "</div></div>";
+      '<div class="bilah-saring" role="search" aria-label="Saring warta">' +
+        '<div class="saring"><span class="mono">Jenis</span>' + ui.segmen("jenis", "Jenis warta", pilihan, st.jenis) + "</div>" +
+        '<div class="saring"><span class="mono">Status</span>' + ui.segmen("belum", "Status baca", [["0", "Semua", d.length], ["1", "Belum dibaca", jmlBelum]], st.belum ? "1" : "0") + "</div>" +
+        '<button type="button" class="btn btn--tenang btn--kecil" id="lw-ulang" data-lokal="ulang" hidden>' + ik("rotate-ccw") + "Hapus saringan</button>" +
+      "</div>" +
+      '<div class="lp-baris-ringkas">' +
+        '<p class="mono lt-ringkas" id="lw-jumlah"></p>' +
+        '<button type="button" id="lw-baca-semua" class="btn btn--tenang btn--kecil" data-aksi="warta-baca-semua">' + ik("check-check") + "Tandai semua dibaca</button>" +
+      "</div>" +
+      '<div id="lw-daftar" class="kb-kol"></div>';
       gambarDaftar();
     }
   });

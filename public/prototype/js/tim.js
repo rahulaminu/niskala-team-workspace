@@ -5,7 +5,7 @@
 
   N.LAYAR.tim = function (akar) {
     var el = ui.bingkai(akar, "ltim");
-    var st = { q: "", peran: "" }, daftar = [], muatSendiri = N.layarAktif && N.layarAktif.muat;
+    var st = { q: "", peran: "" }, daftar = [], muatSendiri = null;
 
   function tersaring() {
     var q = st.q.trim().toLowerCase();
@@ -31,7 +31,10 @@
 
   function gambarDaftar() {
     var arr = tersaring();
-    N.$("#ltim-jumlah", el).textContent = arr.length + " anggota";
+    var hitung = N.$("#ltim-jumlah", el);
+    if (hitung) hitung.textContent = arr.length + " anggota ditampilkan";
+    var ulang = N.$("#ltim-ulang", el);
+    if (ulang) ulang.hidden = !(st.q || st.peran);
     N.$("#ltim-daftar", el).innerHTML = arr.length ? arr.map(baris).join("")
       : '<p class="da-kosong">' + ik("users") + " Tidak ada anggota yang cocok.</p>";
   }
@@ -67,33 +70,36 @@
       return;
     }
     if (ev.target.closest('[data-aksi="tim-undang"]')) formUndang();
+    if (ev.target.closest('[data-lokal="ulang"]')) {
+      st.q = ""; st.peran = "";
+      N.$('[data-saring="q"]', el).value = "";
+      N.$$('[data-seg="peran"]', el).forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-nilai") === "")); });
+      gambarDaftar();
+      N.$('[data-saring="q"]', el).focus();
+    }
   });
 
-  ui.muat(el, {
+  muatSendiri = ui.muat(el, {
     nama: "Tim",
     api: N.api.tim.daftar,
     kerangka: ui.kerangka(5, 72),
     gambar: function (d) {
       daftar = d;
+      var jml = function (p) { return p ? d.filter(function (x) { return x.pengguna.peran === p; }).length : d.length; };
+      var opsiPeran = [["", "Semua", jml("")]].concat(Object.keys(N.db.peran).map(function (k) { return [k, N.db.peran[k], jml(k)]; }));
       el.innerHTML = ui.kepala({
         pita: ["Tim", d.length + " anggota", N.db.ruangKerja.nama],
         judul: "Tim",
         lede: "Direktori anggota " + N.db.ruangKerja.nama + ". Pilih nama untuk melihat profilnya.",
         aksi: N.sesi.saya().peran === "admin" ? '<button type="button" class="btn btn--utama" data-aksi="tim-undang">' + ik("user-plus") + "Undang anggota</button>" : ""
       }) +
-      '<div class="layar__isi"><div class="kb kb-2">' +
-        '<div class="da-samping">' +
-          '<div class="da-rubrik"><h2><span class="mono">1</span> saring</h2></div>' +
-          '<div class="form">' +
-            ui.cari("Cari anggota", st.q, "Nama atau jabatan") +
-            '<div class="saring"><span class="mono">Peran</span>' + ui.segmen("peran", "Peran", [["", "Semua"]].concat(Object.keys(N.db.peran).map(function (k) { return [k, N.db.peran[k]]; })), st.peran) + "</div>" +
-          "</div>" +
-        "</div>" +
-        '<div class="da-kolom">' +
-          '<div class="da-rubrik"><h2><span class="mono">2</span> <span id="ltim-jumlah"></span></h2></div>' +
-          '<div id="ltim-daftar" class="kb-kol"></div>' +
-        "</div>" +
-      "</div></div>";
+      '<div class="bilah-saring" role="search" aria-label="Saring anggota">' +
+        ui.cari("Cari anggota", st.q, "Nama atau jabatan…") +
+        '<div class="saring"><span class="mono">Peran</span>' + ui.segmen("peran", "Peran anggota", opsiPeran, st.peran) + "</div>" +
+        '<button type="button" class="btn btn--tenang btn--kecil" id="ltim-ulang" data-lokal="ulang" hidden>' + ik("rotate-ccw") + "Hapus saringan</button>" +
+      "</div>" +
+      '<p class="mono lt-ringkas" id="ltim-jumlah"></p>' +
+      '<div id="ltim-daftar" class="kb-kol"></div>';
       gambarDaftar();
     }
   });
@@ -125,28 +131,35 @@
               '<div class="profil-kartu__status">' + ui.statusOrang(u) + (u.lokasi ? " · " + e(u.lokasi) : "") + "</div>" +
             "</div>" +
           "</div>" +
-          '<div class="kb kb-2">' +
-            '<div class="da-samping"><h3 class="mono">Info</h3></div>' +
-            '<div class="da-kolom">' +
-              '<div class="da-proyek__item"><div class="da-proyek__tipe">' + ik("mail") + '</div><div class="da-proyek__isi"><strong class="da-proyek__judul">' + e(u.email) + "</strong></div></div>" +
-              (u.telepon ? '<div class="da-proyek__item"><div class="da-proyek__tipe">' + ik("phone") + '</div><div class="da-proyek__isi"><strong class="da-proyek__judul">' + e(u.telepon) + "</strong></div></div>" : "") +
-              '<div class="da-proyek__item"><div class="da-proyek__tipe">' + ik("calendar") + '</div><div class="da-proyek__isi"><strong class="da-proyek__judul">Bergabung ' + e(N.tgl.lalu(u.bergabung)) + "</strong></div></div>" +
+          '<section class="set-baris" aria-labelledby="ltim-p1">' +
+            '<div class="set-baris__kepala"><h2 id="ltim-p1">Statistik</h2><p>Ringkasan keterlibatan anggota di ruang kerja.</p></div>' +
+            '<div class="set-baris__isi"><div class="stat-grid">' +
+              '<div class="stat-card"><span class="stat-card__nilai">' + d.proyek.length + '</span><span class="stat-card__label">Proyek aktif</span></div>' +
+              '<div class="stat-card"><span class="stat-card__nilai">' + d.tugas.length + '</span><span class="stat-card__label">Tugas terbuka</span></div>' +
+              '<div class="stat-card"><span class="stat-card__nilai">' + d.selesai + '</span><span class="stat-card__label">Tugas selesai</span></div>' +
+            "</div></div>" +
+          "</section>" +
+          '<section class="set-baris" aria-labelledby="ltim-p2">' +
+            '<div class="set-baris__kepala"><h2 id="ltim-p2">Kontak</h2><p>Informasi kontak di direktori tim.</p></div>' +
+            '<div class="set-baris__isi set-grid-2">' +
+              '<div class="da-proyek__item"><div class="da-proyek__tipe">' + ik("mail") + '</div><div class="da-proyek__isi"><small class="da-proyek__ket">Surel</small><strong class="da-proyek__judul">' + e(u.email) + "</strong></div></div>" +
+              (u.telepon ? '<div class="da-proyek__item"><div class="da-proyek__tipe">' + ik("phone") + '</div><div class="da-proyek__isi"><small class="da-proyek__ket">Telepon</small><strong class="da-proyek__judul">' + e(u.telepon) + "</strong></div></div>" : "") +
+              '<div class="da-proyek__item"><div class="da-proyek__tipe">' + ik("calendar") + '</div><div class="da-proyek__isi"><small class="da-proyek__ket">Bergabung</small><strong class="da-proyek__judul">' + e(N.tgl.panjang(u.bergabung)) + "</strong></div></div>" +
             "</div>" +
-          "</div>" +
-          '<div class="kb kb-2"><div class="da-samping"><h3 class="mono">Statistik</h3></div><div class="da-kolom"><div class="stat-grid">' +
-            '<div class="stat-card"><span class="stat-card__nilai">' + d.proyek.length + '</span><span class="stat-card__label">Proyek aktif</span></div>' +
-            '<div class="stat-card"><span class="stat-card__nilai">' + d.tugas.length + '</span><span class="stat-card__label">Tugas terbuka</span></div>' +
-            '<div class="stat-card"><span class="stat-card__nilai">' + d.selesai + '</span><span class="stat-card__label">Tugas selesai</span></div>' +
-          "</div></div></div>" +
-          '<div class="kb kb-2"><div class="da-samping"><h3 class="mono">Proyek</h3></div><div class="da-kolom">' +
-            (d.proyek.length ? d.proyek.map(function (p) {
-              return '<a href="#/proyek/' + p.id + '" class="da-proyek__item"><div class="da-proyek__tipe">' + ik("folder-kanban") + '</div><div class="da-proyek__isi"><strong class="da-proyek__judul">' + e(p.nama) + '</strong><small class="da-proyek__ket">' + e(p.klien) + " · " + p.kemajuan + "%</small></div></a>";
-            }).join("") : '<p class="da-kosong">Tidak ada proyek aktif.</p>') +
-          "</div></div>" +
-          (d.tugas.length ? '<div class="kb kb-2"><div class="da-samping"><h3 class="mono">Tugas terbuka</h3></div><div class="da-kolom">' +
-            d.tugas.slice(0, 6).map(function (t) {
-              return '<a href="#/tugas" class="da-proyek__item"><div class="da-proyek__tipe">' + ik("square-kanban") + '</div><div class="da-proyek__isi"><strong class="da-proyek__judul">' + e(t.judul) + '</strong><small class="da-proyek__ket">' + e(N.tgl.tenggat(t.tenggat).teks) + "</small></div>" + N.tandaPrioritas(t.prioritas) + "</a>";
-            }).join("") + "</div></div>" : "") +
+          "</section>" +
+          '<section class="set-baris" aria-labelledby="ltim-p3">' +
+            '<div class="set-baris__kepala"><h2 id="ltim-p3">Proyek aktif</h2><p>' + d.proyek.length + " proyek yang diikuti.</p></div>" +
+            '<div class="set-baris__isi set-grid-2">' +
+              (d.proyek.length ? d.proyek.map(function (p) {
+                return '<a href="#/proyek/' + p.id + '" class="da-proyek__item"><div class="da-proyek__tipe">' + ik("folder-kanban") + '</div><div class="da-proyek__isi"><strong class="da-proyek__judul">' + e(p.nama) + '</strong><small class="da-proyek__ket">' + e(p.klien) + " · " + p.kemajuan + "%</small></div></a>";
+              }).join("") : '<p class="da-kosong">Tidak ada proyek aktif.</p>') +
+            "</div>" +
+          "</section>" +
+          (d.tugas.length ? '<section class="set-baris" aria-labelledby="ltim-p4">' +
+            '<div class="set-baris__kepala"><h2 id="ltim-p4">Tugas terbuka</h2><p>' + d.tugas.length + " tugas yang masih berjalan.</p></div>" +
+            '<div class="set-baris__isi">' + d.tugas.slice(0, 6).map(function (t) {
+              return '<a href="#/tugas" class="da-proyek__item"><div class="da-proyek__tipe">' + ik("square-kanban") + '</div><div class="da-proyek__isi"><strong class="da-proyek__judul">' + e(t.judul) + '</strong><small class="da-proyek__ket">' + e((N.proyek(t.proyek) || {}).nama || "") + " · " + e(N.tgl.tenggat(t.tenggat).teks) + "</small></div>" + N.tandaPrioritas(t.prioritas) + "</a>";
+            }).join("") + "</div></section>" : "") +
         "</div>";
       }
     });

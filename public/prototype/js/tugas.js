@@ -149,13 +149,17 @@
       }
       var kelompok = {};
       URUT.forEach(function (s) { kelompok[s] = semua.filter(function (t) { return statusKini(t) === s; }).sort(urut); });
+      if (st.saring.fokus && !kelompok[st.tab].length) {
+        var isiPertama = URUT.filter(function (s) { return kelompok[s].length > 0; })[0];
+        if (isiPertama) st.tab = isiPertama;
+      }
       papan.innerHTML =
         '<div class="lt-tab">' + ui.segmen("tab", "Kolom yang ditampilkan", URUT.map(function (s) { return [s, N.labelStatus(s), kelompok[s].length]; }), st.tab).replace(/data-seg="tab" data-nilai="(\w+)"/g, 'data-seg="tab" data-nilai="$1" data-lepas="$1"') + "</div>" +
         '<div class="papan">' + URUT.map(function (s, i) {
           return '<section class="kolom-papan' + (s === st.tab ? " aktif" : "") + '" data-lepas="' + s + '" aria-labelledby="kp-' + s + '">' +
             '<header class="kolom-papan__kepala"><h2 id="kp-' + s + '"><span class="mono">0' + (i + 1) + "</span>" + e(N.labelStatus(s)) + '</h2><span class="mono kolom-papan__n" aria-label="' + kelompok[s].length + ' tugas">' + kelompok[s].length + "</span>" +
             '<button type="button" class="kolom-papan__tambah" data-aksi="tugas-baru" data-status="' + s + '" data-proyek="' + e(st.saring.proyek) + '" aria-label="Buat tugas di kolom ' + e(N.labelStatus(s)) + '">' + ik("plus") + "</button></header>" +
-            (kelompok[s].length ? '<ul class="kolom-papan__daftar">' + kelompok[s].map(function (t) { return kartu(t, s); }).join("") + "</ul>" : '<p class="kolom-papan__kosong">Tidak ada tugas di sini.<br>Lepas kartu untuk memindahkannya.</p>') +
+            (kelompok[s].length ? '<ul class="kolom-papan__daftar">' + kelompok[s].map(function (t) { return kartu(t, s); }).join("") + "</ul>" : '<p class="kolom-papan__kosong">Tidak ada tugas di sini.' + (bisaSeret() ? "<br>Lepas kartu untuk memindahkannya." : "") + "</p>") +
             "</section>";
         }).join("") + "</div>";
     }
@@ -167,7 +171,7 @@
         var buka = d.tugas.filter(function (t) { return t.status !== "done"; });
         el.innerHTML = ui.kepala({
           pita: ["Papan tugas", d.proyek.length + " proyek aktif", N.db.ruangKerja.nama],
-          judul: "Tugas", lede: "Seret kartu ke kolom lain untuk mengubah statusnya. Dengan papan ketik: fokus pada judul kartu, lalu tekan Shift + ← atau Shift + →.",
+          judul: "Tugas", lede: bisaSeret() ? "Seret kartu ke kolom lain untuk mengubah statusnya. Dengan papan ketik: fokus pada judul kartu, lalu tekan Shift + ← atau Shift + →." : "Pilih menu ⋯ pada kartu untuk memindahkan statusnya.",
           aksi: '<button type="button" class="btn btn--utama" data-aksi="tugas-baru" data-proyek="' + e(st.saring.proyek) + '">' + ik("plus") + "Buat tugas</button>"
         }) +
         '<div class="bilah-saring" role="search" aria-label="Saring tugas">' + ui.cari("Cari tugas", st.saring.q, "Cari judul atau deskripsi…") +
@@ -244,11 +248,13 @@
     });
   };
 
-  /* ---------- Seret dan lepas dengan penunjuk (tetikus, pena, sentuh) ---------- */
+  /* ---------- Seret dan lepas: desktop (tetikus) saja ---------- */
   var seret = null, baruSeret = false;
+  function bisaSeret() {
+    return window.matchMedia("(min-width: 961px) and (hover: hover) and (pointer: fine)").matches;
+  }
   function batal() {
     if (!seret) return;
-    clearTimeout(seret.timer);
     if (seret.hantu) seret.hantu.remove();
     seret.kartu.classList.remove("kartu--terseret");
     document.body.classList.remove("menyeret");
@@ -277,19 +283,16 @@
     if (sasaran && seret.sasaran !== seret.asal) sasaran.classList.add("lepas-di-sini");
   }
   document.addEventListener("pointerdown", function (ev) {
-    if (!papanAktif || !document.contains(papanAktif.el) || ev.button) return;
+    if (!papanAktif || !document.contains(papanAktif.el) || ev.button || ev.pointerType !== "mouse" || !bisaSeret()) return;
     var k = ev.target.closest(".kartu");
     if (!k || !papanAktif.el.contains(k) || ev.target.closest(".pop-wadah")) return;
     batal();
-    seret = { kartu: k, id: k.getAttribute("data-id"), asal: k.getAttribute("data-status"), x: ev.clientX, y: ev.clientY, aktif: false, sentuh: ev.pointerType === "touch" };
-    if (seret.sentuh) seret.timer = setTimeout(function () { if (seret && !seret.aktif) mulai(); }, 320); // tahan untuk menyeret, geser biasa tetap menggulir
+    seret = { kartu: k, id: k.getAttribute("data-id"), asal: k.getAttribute("data-status"), x: ev.clientX, y: ev.clientY, aktif: false };
   });
   document.addEventListener("pointermove", function (ev) {
     if (!seret) return;
     if (!seret.aktif) {
-      var jauh = Math.abs(ev.clientX - seret.x) + Math.abs(ev.clientY - seret.y);
-      if (seret.sentuh) { if (jauh > 12) batal(); return; }
-      if (jauh < 7) return;
+      if (Math.abs(ev.clientX - seret.x) + Math.abs(ev.clientY - seret.y) < 7) return;
       mulai();
     }
     gerak(ev.clientX, ev.clientY);
@@ -303,7 +306,5 @@
     if (s.sasaran && s.sasaran !== s.asal && papanAktif) papanAktif.pindah(s.id, s.sasaran);
   });
   document.addEventListener("pointercancel", batal);
-  document.addEventListener("touchmove", function (ev) { if (seret && seret.aktif) ev.preventDefault(); }, { passive: false });
-  document.addEventListener("contextmenu", function (ev) { if (seret) ev.preventDefault(); });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && seret) batal(); });
 })();

@@ -122,7 +122,7 @@
       nav.innerHTML = htmlNav(rute);
       N.$("#tabbar").innerHTML = htmlTab(rute);
       var n = N.NAV.filter(function (x) { return x.id === rute; })[0];
-      N.$("#atas-judul").textContent = n ? n.label : "Niskala";
+      N.$("#atas-judul").textContent = n ? n.label : (N.JUDUL && N.JUDUL[rute]) || "Niskala";
       var w = N.hitungLencana().warta;
       var bel = N.$("#atas-warta");
       bel.setAttribute("aria-label", "Warta" + (w ? ", " + w + " belum dibaca" : ""));

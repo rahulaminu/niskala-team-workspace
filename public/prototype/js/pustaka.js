@@ -32,7 +32,7 @@
 
   N.LAYAR.pustaka = function (akar) {
     var el = ui.bingkai(akar, "lp");
-    var st = { q: "", tipe: "", proyek: "" }, daftar = [], muatSendiri = N.layarAktif && N.layarAktif.muat;
+    var st = { q: "", tipe: "", proyek: "" }, daftar = [], muatSendiri = null;
 
   function tersaring() {
     var q = st.q.trim().toLowerCase();
@@ -60,7 +60,9 @@
 
   function gambarDaftar() {
     var arr = tersaring();
-    N.$("#lp-jumlah", el).textContent = arr.length + " berkas";
+    N.$("#lp-jumlah", el).textContent = arr.length + " berkas ditampilkan";
+    var ulang = N.$("#lp-ulang", el);
+    if (ulang) ulang.hidden = !(st.q || st.tipe || st.proyek);
     N.$("#lp-daftar", el).innerHTML = arr.length ? arr.map(baris).join("")
       : '<p class="da-kosong">' + ik("folder-open") + " Belum ada berkas yang cocok.</p>";
   }
@@ -98,6 +100,14 @@
       gambarDaftar();
       return;
     }
+    if (ev.target.closest('[data-lokal="ulang"]')) {
+      st.q = ""; st.tipe = ""; st.proyek = "";
+      N.$$("[data-saring]", el).forEach(function (x) { x.value = ""; });
+      N.$$('[data-seg="tipe"]', el).forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-nilai") === "")); });
+      gambarDaftar();
+      N.$('[data-saring="q"]', el).focus();
+      return;
+    }
     var b = ev.target.closest("[data-aksi]");
     if (!b) return;
     var aksi = b.getAttribute("data-aksi"), f = N.berkas(b.getAttribute("data-id"));
@@ -113,32 +123,28 @@
     }
   });
 
-  ui.muat(el, {
+  muatSendiri = ui.muat(el, {
     nama: "Pustaka",
     api: N.api.berkas.daftar,
     kerangka: ui.kerangka(5, 72),
     gambar: function (d) {
       daftar = d;
+      var jmlTipe = function (t) { return t ? d.filter(function (f) { return f.tipe === t; }).length : d.length; };
+      var opsiTipe = [["", "Semua", jmlTipe("")]].concat(N.db.tipeBerkas.map(function (t) { return [t, t, jmlTipe(t)]; }));
       el.innerHTML = ui.kepala({
         pita: ["Pustaka", d.length + " berkas", N.db.ruangKerja.nama],
         judul: "Pustaka",
         lede: "Semua berkas proyek dalam satu tempat: cari, unduh, atau unggah yang baru.",
         aksi: '<button type="button" class="btn btn--utama" data-aksi="berkas-unggah">' + ik("upload") + "Unggah berkas</button>"
       }) +
-      '<div class="layar__isi"><div class="kb kb-2">' +
-        '<div class="da-samping">' +
-          '<div class="da-rubrik"><h2><span class="mono">1</span> saring</h2></div>' +
-          '<div class="form">' +
-            ui.cari("Cari berkas", st.q, "Nama atau tipe berkas") +
-            '<div class="saring"><span class="mono">Tipe</span>' + ui.segmen("tipe", "Tipe berkas", [["", "Semua"]].concat(N.db.tipeBerkas.map(function (t) { return [t, t]; })), st.tipe) + "</div>" +
-            ui.pilih("proyek", "Proyek", [["", "Semua proyek"]].concat(N.db.proyek.map(function (p) { return [p.id, p.nama]; })), st.proyek) +
-          "</div>" +
-        "</div>" +
-        '<div class="da-kolom">' +
-          '<div class="da-rubrik"><h2><span class="mono">2</span> <span id="lp-jumlah"></span></h2></div>' +
-          '<div id="lp-daftar" class="kb-kol"></div>' +
-        "</div>" +
-      "</div></div>";
+      '<div class="bilah-saring" role="search" aria-label="Saring berkas">' +
+        ui.cari("Cari berkas", st.q, "Nama atau tipe berkas…") +
+        '<div class="saring"><span class="mono">Tipe</span>' + ui.segmen("tipe", "Tipe berkas", opsiTipe, st.tipe) + "</div>" +
+        ui.pilih("proyek", "Proyek", [["", "Semua proyek"]].concat(N.db.proyek.map(function (p) { return [p.id, p.nama]; })), st.proyek) +
+        '<button type="button" class="btn btn--tenang btn--kecil" id="lp-ulang" data-lokal="ulang" hidden>' + ik("rotate-ccw") + "Hapus saringan</button>" +
+      "</div>" +
+      '<p class="mono lt-ringkas" id="lp-jumlah"></p>' +
+      '<div id="lp-daftar" class="kb-kol"></div>';
       gambarDaftar();
     }
   });

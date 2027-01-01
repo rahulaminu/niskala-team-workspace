@@ -68,15 +68,18 @@
         wadah.innerHTML = N.keadaan({ besar: true, ikon: "list-filter", judul: "Tidak ada proyek yang cocok", teks: st.status === "arsip" && !q && !st.saya ? "Belum ada proyek yang diarsipkan." : "Coba kata kunci lain atau ubah saringan.", aksi: '<button type="button" class="btn" data-lokal="ulang">' + ik("rotate-ccw") + "Hapus saringan</button>" });
         return;
       }
-      wadah.innerHTML = '<p class="mono lt-ringkas">' + cocok.length + ' proyek ditampilkan</p><ul class="pr-daftar">' + cocok.map(function (p, i) {
-        var pm = N.pengguna(p.pemilik), tg = N.tgl.tenggat(p.tenggat), anggota = p.anggota.indexOf(saya.id) > -1;
-        return '<li><a class="pr-baris" href="#/proyek/' + p.id + '">' +
-          '<span class="mono pr-baris__no">' + ("0" + (i + 1)).slice(-2) + "</span>" +
-          '<div class="pr-baris__utama"><p class="mono pr-baris__klien">' + e(p.klien) + (anggota ? " · Anda anggota" : "") + '</p><h2 class="display">' + e(p.nama) + "</h2><p>" + e(p.deskripsi || "Belum ada ringkasan.") + "</p></div>" +
-          '<div class="pr-baris__orang">' + tumpuk(p.anggota, 4) + "<small>PM: " + e(pm ? pm.panggilan : "—") + "</small></div>" +
-          '<div class="pr-baris__ukur"><div class="pr-baris__persen"><strong class="display">' + p.kemajuan + '%</strong><span class="batang" role="img" aria-label="Kemajuan ' + p.kemajuan + ' persen"><i style="width:' + p.kemajuan + '%"></i></span></div>' +
-            "<small>" + p.selesai + " dari " + p.jumlah + " tugas selesai</small>" +
-            (p.status === "arsip" ? tandaStatus(p) : '<span class="tenggat tenggat--' + tg.nada + '">' + ik("calendar") + "Tenggat " + e(N.tgl.pendek(p.tenggat)) + "</span>") + "</div>" +
+      wadah.innerHTML = '<p class="mono lt-ringkas">' + cocok.length + " dari " + st.d.length + ' proyek ditampilkan</p><ul class="pr-daftar">' + cocok.map(function (p, i) {
+        var pm = N.pengguna(p.pemilik), tg = N.tgl.tenggat(p.tenggat), anggota = p.anggota.indexOf(saya.id) > -1, arsip = p.status === "arsip";
+        return '<li><a class="pr-kartu' + (arsip ? " pr-kartu--arsip" : "") + '" href="#/proyek/' + p.id + '">' +
+          '<div class="pr-kartu__atas"><span class="mono pr-kartu__no" aria-hidden="true">' + ("0" + (i + 1)).slice(-2) + "</span>" +
+            '<span class="mono pr-kartu__klien">' + e(p.klien) + "</span>" +
+            (arsip ? tandaStatus(p) : (anggota ? '<span class="tanda tanda--ok">Anda anggota</span>' : "")) + "</div>" +
+          '<h2 class="display pr-kartu__nama">' + e(p.nama) + "</h2>" +
+          '<p class="pr-kartu__desk">' + e(p.deskripsi || "Belum ada ringkasan.") + "</p>" +
+          '<div class="pr-kartu__ukur"><div class="pr-kartu__persen"><strong class="display">' + p.kemajuan + '%</strong><span>' + p.selesai + " dari " + p.jumlah + " tugas selesai</span></div>" +
+            '<span class="batang" role="img" aria-label="Kemajuan ' + p.kemajuan + ' persen"><i style="width:' + p.kemajuan + '%"></i></span></div>' +
+          '<div class="pr-kartu__kaki"><div class="pr-kartu__tim">' + tumpuk(p.anggota, 4) + "<small>PM " + e(pm ? pm.panggilan : "—") + "</small></div>" +
+            (arsip ? '<span class="tenggat">' + ik("archive") + "Diarsipkan</span>" : '<span class="tenggat tenggat--' + tg.nada + '">' + ik("calendar") + "Tenggat " + e(N.tgl.pendek(p.tenggat)) + "</span>") + "</div>" +
           "</a></li>";
       }).join("") + "</ul>";
     }
@@ -136,7 +139,7 @@
       '<section class="da-angka" aria-label="Ringkasan proyek">' +
         '<div><span class="mono">Kemajuan</span><strong class="display">' + p.kemajuan + '%</strong><span class="batang batang--aksen" role="img" aria-label="Kemajuan ' + p.kemajuan + ' persen"><i style="width:' + p.kemajuan + '%"></i></span></div>' +
         '<div><span class="mono">Tugas terbuka</span><strong class="display">' + buka.length + "</strong><small>" + p.selesai + " dari " + p.jumlah + " selesai</small></div>" +
-        '<div><span class="mono">Tenggat</span><strong class="display lr-tgl">' + e(N.tgl.pendek(p.tenggat)) + "</strong><small>" + e(p.status === "arsip" ? "sudah diserahterimakan" : tg.teks) + "</small></div>" +
+        '<div><span class="mono">Tenggat</span><strong class="display lr-tgl">' + e(N.tgl.pendek(p.tenggat)) + '</strong><small class="tenggat tenggat--' + (p.status === "arsip" ? "biasa" : tg.nada) + '">' + e(p.status === "arsip" ? "Sudah diserahterimakan" : tg.teks) + "</small></div>" +
         '<div><span class="mono">Manajer proyek</span><strong class="display lr-tgl">' + e(pm ? pm.panggilan : "—") + "</strong><small>" + p.anggota.length + " anggota</small></div>" +
       "</section>" +
       '<div class="da-kisi"><div class="da-kolom">' +
@@ -154,8 +157,8 @@
           }).join("") + "</ul></section>" +
         '<section aria-labelledby="lr-4">' + ui.rubrik("04", "Aktivitas", "", "lr-4") +
           (d.aktivitas.length ? '<ol class="da-kabar">' + d.aktivitas.map(function (a) {
-            var u = N.pengguna(a.aktor);
-            return '<li><div class="lr-kabar"><span class="mono">' + e(N.tgl.lalu(a.waktu)) + "</span><p><strong>" + e(u ? u.panggilan : "Seseorang") + "</strong> " + e(a.kata) + " <em>" + e(a.objek) + "</em>" + (a.keterangan ? " " + e(a.keterangan) : "") + "</p></div></li>";
+            var u = N.pengguna(a.aktor), isi = '<span class="mono">' + e(N.tgl.lalu(a.waktu)) + "</span><p><strong>" + e(u ? u.panggilan : "Seseorang") + "</strong> " + e(a.kata) + " <em>" + e(a.objek) + "</em>" + (a.keterangan ? " " + e(a.keterangan) : "") + "</p>";
+            return "<li>" + (a.tujuan ? '<a class="lr-kabar" href="' + e(a.tujuan) + '">' + isi + "</a>" : '<div class="lr-kabar">' + isi + "</div>") + "</li>";
           }).join("") + "</ol>" : N.keadaan({ ikon: "bell", judul: "Belum ada aktivitas", teks: "Perubahan pada proyek ini akan tercatat di sini." })) + "</section>" +
       "</aside></div>";
     }
