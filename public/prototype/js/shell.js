@@ -14,17 +14,6 @@
     { id: "pengaturan", label: "Pengaturan", ikon: "settings" }
   ];
 
-  // Layar yang dibangun setelah umpan balik atas arah desain.
-  N.TAHAP = {
-    obrolan: { judul: "Obrolan", lede: "Percakapan pribadi dan grup untuk seluruh tim.", isi: ["Daftar percakapan dengan pesan terakhir, waktu, dan jumlah belum dibaca", "Tampilan pesan berurutan dengan identitas pengirim di grup", "Kotak tulis dengan status mengirim, gagal, dan kirim ulang"] },
-    pustaka: { judul: "Pustaka", lede: "Tempat semua berkas proyek tersimpan dan mudah dicari.", isi: ["Tabel dan kisi berkas: nama, tipe, ukuran, pemilik, waktu unggah, proyek", "Cari, saring, unggah dengan kemajuan, pratinjau, dan unduh", "Konfirmasi sebelum menghapus berkas"] },
-    proyek: { judul: "Proyek", lede: "Daftar proyek dan rincian tiap proyek.", isi: ["Daftar proyek dengan status, pemilik, anggota, dan kemajuan", "Rincian proyek: informasi, anggota, tugas, dan aktivitas", "Buat, ubah, dan arsipkan proyek sesuai peran"] },
-    tugas: { judul: "Tugas", lede: "Papan Kanban dengan tiga kolom: Akan Dikerjakan, Sedang Dikerjakan, Selesai.", isi: ["Seret dan lepas kartu antarkolom, juga lewat papan ketik", "Kolom tugas: judul, deskripsi, status, penerima, prioritas, tenggat, proyek", "Saring menurut proyek, penerima, dan prioritas"] },
-    warta: { judul: "Warta", lede: "Pemberitahuan tentang sebutan, tenggat, dan perubahan proyek.", isi: ["Daftar warta dengan jenis, waktu, dan status dibaca", "Saring yang belum dibaca; tandai satu atau semua sebagai dibaca", "Lencana jumlah belum dibaca ikut diperbarui"] },
-    tim: { judul: "Tim", lede: "Direktori anggota Studio Lentera dan profil tiap anggota.", isi: ["Kisi anggota dengan nama, jabatan, dan peran", "Cari dan saring menurut peran", "Profil anggota: proyek yang diikuti dan tugas terbuka"] },
-    profil: { judul: "Profil Saya", lede: "Informasi diri yang terlihat oleh rekan satu tim.", isi: ["Nama, jabatan, dan foto profil", "Ubah profil dengan validasi dan umpan balik simpan", "Ringkasan proyek dan tugas Anda"] },
-    pengaturan: { judul: "Pengaturan", lede: "Preferensi akun, pemberitahuan, dan keamanan.", isi: ["Preferensi pemberitahuan per jenis warta", "Ubah kata sandi", "Perubahan bertahan setelah halaman dimuat ulang"] }
-  };
 
   function lencana(n, label) { return n ? '<span class="lencana" aria-label="' + n + " " + label + '">' + n + "</span>" : ""; }
 
@@ -101,7 +90,7 @@
       nav.innerHTML = htmlNav(rute);
       N.$("#tabbar").innerHTML = htmlTab(rute);
       var n = N.NAV.filter(function (x) { return x.id === rute; })[0];
-      N.$("#atas-judul").textContent = n ? n.label : (N.TAHAP[rute] || {}).judul || "Niskala";
+      N.$("#atas-judul").textContent = n ? n.label : "Niskala";
       var w = N.hitungLencana().warta;
       var bel = N.$("#atas-warta");
       bel.setAttribute("aria-label", "Warta" + (w ? ", " + w + " belum dibaca" : ""));
@@ -151,9 +140,9 @@
       var butir = [];
       N.NAV.forEach(function (n) { if (cocok(n.label)) butir.push({ ikon: n.ikon, judul: n.label, ket: "Halaman", href: "#/" + n.id }); });
       if (!kosong) {
-        N.db.proyek.forEach(function (p) { if (cocok(p.nama) || cocok(p.klien)) butir.push({ ikon: "folder-kanban", judul: p.nama, ket: "Proyek · " + p.klien, href: "#/proyek" }); });
-        N.db.tugas.forEach(function (t) { if (cocok(t.judul)) butir.push({ ikon: "square-kanban", judul: t.judul, ket: "Tugas · " + N.proyek(t.proyek).nama, tugas: t.id }); });
-        N.db.pengguna.forEach(function (u) { if (cocok(u.nama) || cocok(u.jabatan)) butir.push({ ikon: "user", judul: u.nama, ket: "Anggota · " + u.jabatan, href: "#/tim" }); });
+        N.db.proyek.forEach(function (p) { if (cocok(p.nama) || cocok(p.klien)) butir.push({ ikon: "folder-kanban", judul: p.nama, ket: "Proyek · " + p.klien, href: "#/proyek/" + p.id }); });
+        N.db.tugas.forEach(function (t) { if (cocok(t.judul)) butir.push({ ikon: "square-kanban", judul: t.judul, ket: "Tugas · " + (N.proyek(t.proyek) || {}).nama, tugas: t.id }); });
+        N.db.pengguna.forEach(function (u) { if (cocok(u.nama) || cocok(u.jabatan)) butir.push({ ikon: "user", judul: u.nama, ket: "Anggota · " + u.jabatan, href: "#/tim/" + u.id }); });
       }
       butir = butir.slice(0, 8);
       hasil.innerHTML = butir.length
@@ -184,15 +173,4 @@
     });
   }
 
-  /* ---------- Halaman tahap berikutnya ---------- */
-  N.layarTahap = function (akar, rute) {
-    var t = N.TAHAP[rute];
-    akar.innerHTML = '<div class="tahap"><header class="tahap__kepala"><p class="mono" style="color:var(--ink-3)">Tahap berikutnya · belum dibangun</p>' +
-      '<h1 class="display tahap__judul">' + e(t.judul) + '</h1><p class="tahap__lede">' + e(t.lede) + "</p></header>" +
-      '<div><p class="mono" style="color:var(--ink-3);margin-bottom:4px">Rencana isi layar</p><ol class="tahap__daftar">' + t.isi.map(function (x, i) {
-        return '<li><span class="mono">' + ("0" + (i + 1)).slice(-2) + "</span><span>" + e(x) + "</span></li>";
-      }).join("") + "</ol></div>" +
-      '<p class="tahap__catatan">' + ik("hammer") + "<span>Layar ini dikerjakan setelah arah desain Beranda dipilih, supaya seluruh layar mengikuti gaya yang sama.</span></p>" +
-      '<div><a class="btn btn--utama" href="#/beranda">' + ik("arrow-right") + "Kembali ke Beranda</a></div></div>";
-  };
 })();

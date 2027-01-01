@@ -111,7 +111,7 @@
   /* ---------- Layar papan ---------- */
   var papanAktif = null; // { el, pindah }
 
-  N.LAYAR.tugas = function (akar, idProyek) {
+  N.LAYAR.tugas = function (akar, param) { var idProyek = param && param.id ? param.id : param;
     var el = ui.bingkai(akar, "lt");
     var st = { d: null, tab: "todo", sementara: {}, saring: { q: "", proyek: idProyek && N.proyek(idProyek) ? idProyek : "", penerima: "", prioritas: "" } };
     var saya = N.sesi.saya();

@@ -88,6 +88,9 @@
     if (b >= 1e6) return (b / 1e6).toFixed(b >= 1e7 ? 0 : 1).replace(".", ",") + " MB";
     return Math.max(1, Math.round(b / 1000)) + " KB";
   };
+  N.ikonBerkas = function (tipe) {
+    return { PDF: "file-text", Gambar: "image", Arsip: "archive", Figma: "pen-tool", "Lembar kerja": "table" }[tipe] || "file";
+  };
   N.catat = function (kata, objek, keterangan, jenis, proyek, tujuan) {
     N.db.aktivitas.unshift({ id: N.idBaru("a"), aktor: N.sesi.saya().id, kata: kata, objek: objek, keterangan: keterangan || "", jenis: jenis, proyek: proyek || null, waktu: new Date().toISOString(), tujuan: tujuan });
   };
