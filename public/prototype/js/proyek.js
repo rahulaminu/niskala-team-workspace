@@ -162,5 +162,5 @@
     ui.muat(el, { nama: "proyek", api: function () { return N.api.proyek.rinci(id); }, gambar: gambar, kerangka: ui.kerangka(5, 72) });
   }
 
-  N.LAYAR.proyek = function (akar, param) { var id = param && param.id ? param.id : param; if (id) rinci(akar, id); else daftar(akar); };
+  N.LAYAR.proyek = function (akar, param) { var id = typeof param === "string" ? param : param && param.id || null; if (id) rinci(akar, id); else daftar(akar); };
 })();

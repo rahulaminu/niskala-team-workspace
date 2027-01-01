@@ -66,15 +66,15 @@
     return '<div class="dc">' +
       '<header class="dc-ubin dc-salam"><p class="dc-tgl">' + e(N.tgl.panjang()) + '</p><h1 class="display dc-judul">' + e(N.tgl.salam()) + ",<br>" + e(d.saya.panggilan) + "!</h1>" +
         '<p class="dc-lede">' + e(lede(d)) + "</p>" +
-        '<div class="dc-salam__kaki"><div class="dc-aksi"><a class="btn btn--utama" href="#/tugas">' + ik("plus") + "Buat tugas</a>" + tombolSegarkan() + "</div>" +
+        '<div class="dc-salam__kaki"><div class="dc-aksi"><button type="button" class="btn btn--utama" data-aksi="tugas-baru">' + ik("plus") + "Buat tugas</button>" + tombolSegarkan() + "</div>" +
         (tim.length ? '<div class="dc-tim"><span class="avatar-tumpuk">' + tim.slice(0, 5).map(function (id) { return N.avatar(N.pengguna(id), 34); }).join("") + "</span><span>Bekerja dengan " + tim.length + " rekan</span></div>" : "") + "</div></header>" +
       '<section class="dc-ubin dc-cincin" aria-label="Kemajuan tugas"><svg viewBox="0 0 120 120" role="img" aria-label="' + persen + ' persen tugas selesai"><circle cx="60" cy="60" r="52" class="dc-cincin__dasar"/><circle cx="60" cy="60" r="52" class="dc-cincin__isi" stroke-dasharray="' + kel.toFixed(1) + '" stroke-dashoffset="' + (kel * (1 - persen / 100)).toFixed(1) + '"/><text x="60" y="68" text-anchor="middle">' + persen + "%</text></svg>" +
         "<p><strong>" + a.selesai + " dari " + a.total + "</strong> tugas selesai</p></section>" +
       '<section class="dc-angka" aria-label="Ringkasan">' +
-        '<a class="dc-ubin dc-bil dc-bil--peach" href="#/tugas"><strong class="display">' + a.terlambat + "</strong><span>Terlambat</span></a>" +
-        '<a class="dc-ubin dc-bil dc-bil--butter" href="#/tugas"><strong class="display">' + a.pekanIni + "</strong><span>Tenggat pekan ini</span></a>" +
+        '<a class="dc-ubin dc-bil dc-bil--peach" href="#/tugas/terlambat"><strong class="display">' + a.terlambat + "</strong><span>Terlambat</span></a>" +
+        '<a class="dc-ubin dc-bil dc-bil--butter" href="#/tugas/pekan-ini"><strong class="display">' + a.pekanIni + "</strong><span>Tenggat pekan ini</span></a>" +
         '<a class="dc-ubin dc-bil dc-bil--sky" href="#/proyek"><strong class="display">' + a.proyekAktif + "</strong><span>Proyek aktif</span></a>" +
-        '<a class="dc-ubin dc-bil dc-bil--mint" href="#/tugas"><strong class="display">' + a.dikerjakan + "</strong><span>Sedang dikerjakan</span></a>" +
+        '<a class="dc-ubin dc-bil dc-bil--mint" href="#/tugas/doing"><strong class="display">' + a.dikerjakan + "</strong><span>Sedang dikerjakan</span></a>" +
       "</section>" +
       '<section class="dc-ubin dc-catatan" aria-labelledby="dc-1"><div class="dc-rubrik"><h2 id="dc-1" class="display">Perlu perhatian</h2><a href="#/tugas">Papan tugas' + ik("arrow-right") + "</a></div>" +
         (d.perhatian.length ? '<ul class="dc-tempel">' + d.perhatian.map(function (t) {

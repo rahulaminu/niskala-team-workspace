@@ -103,7 +103,7 @@
 .dc-pintas small { color: var(--ink-2); font-size: var(--t-sm); }
 @media (max-width: 1100px) {
   .dc-salam, .dc-cincin, .dc-proyek, .dc-kabar { grid-column: span 12; }
-  .dc-cincin { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; }
+  .dc-cincin { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; text-align: left; }
   .dc-cincin svg { width: 110px; }
 }
 @media (max-width: 760px) {

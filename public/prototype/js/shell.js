@@ -45,6 +45,37 @@
     var s = N.SKENARIO.filter(function (x) { return x.id === N.skenario(); })[0];
     return ik("flask-conical") + "<span>Mode tiruan · </span>" + s.label;
   }
+  function htmlWartaPop() {
+    var belum = N.skenario() === "kosong" ? [] : N.wartaSaya().filter(function (w) { return !w.dibaca; }).sort(function (a, b) { return new Date(b.waktu) - new Date(a.waktu); });
+    var isi = belum.length ? belum.slice(0, 6).map(function (w) {
+      var j = N.db.jenisWarta.filter(function (x) { return x.id === w.jenis; })[0];
+      var aman = /^#\//.test(w.tujuan || "") ? w.tujuan : "#/warta";
+      return '<a class="pop__item pop__warta-item" href="' + e(aman) + '" data-aksi="pop-warta-baca" data-id="' + e(w.id) + '">' +
+        '<span class="pop__warta-ikon">' + ik(j ? j.ikon : "bell") + "</span>" +
+        '<span class="pop__warta-teks"><strong>' + e(w.judul) + "</strong>" +
+        (w.pesan ? "<small>" + e(w.pesan) + "</small>" : "") +
+        '<span class="pop__warta-waktu">' + e(N.tgl.lalu(w.waktu)) + "</span></span></a>";
+    }).join("") : '<p class="pop__catatan" role="status">Tidak ada warta belum dibaca.</p>';
+    return '<div class="pop__kepala"><p class="mono pop__judul">Belum dibaca' + (belum.length ? " (" + belum.length + ")" : "") + "</p>" +
+      (belum.length ? '<button type="button" class="pop__tautan" data-aksi="pop-warta-semua">Tandai semua</button>' : "") + "</div>" +
+      '<div class="pop__warta-daftar">' + isi + "</div>" +
+      '<div class="pop__garis"></div><a class="pop__item" href="#/warta">' + ik("bell") + "Lihat semua warta</a>";
+  }
+  N.AKSI["pop-warta-baca"] = function (el) {
+    var id = el.getAttribute("data-id");
+    N.cangkang.tutupPop();
+    N.api.warta.baca(id, true).then(function () {
+      N.cangkang.tandai(N.rute().nama);
+      if (N.rute().nama === "warta" && N.layarAktif) N.layarAktif.muat({ senyap: true });
+    }).catch(function () {});
+  };
+  N.AKSI["pop-warta-semua"] = function () {
+    N.api.warta.bacaSemua().then(function () {
+      N.cangkang.tandai(N.rute().nama);
+      if (N.rute().nama === "warta" && N.layarAktif) N.layarAktif.muat({ senyap: true });
+      N.toast("Semua warta ditandai dibaca.");
+    }).catch(function (err) { N.toast(err.pesan || "Gagal menandai warta.", { galat: true }); });
+  };
 
   N.cangkang = {
     pasang: function (akar, rute) {
@@ -70,7 +101,8 @@
               '<button type="button" class="atas__tombol atas__tombol-cari" data-aksi="cari-buka" aria-label="Cari">' + ik("search") + "</button>" +
               '<div class="pop-wadah"><button type="button" class="tiruan" id="tiruan-tombol" data-pop="pop-tiruan" aria-expanded="false" aria-haspopup="true" aria-label="Mode tiruan: ubah keadaan data">' + labelTiruan() + "</button>" +
                 '<div class="pop" id="pop-tiruan" hidden>' + htmlTiruan() + "</div></div>" +
-              '<a class="atas__tombol" id="atas-warta" href="#/warta"></a>' +
+              '<div class="pop-wadah"><button type="button" class="atas__tombol" id="atas-warta" data-pop="pop-warta" aria-expanded="false" aria-haspopup="true"></button>' +
+                '<div class="pop pop--warta" id="pop-warta" hidden></div></div>' +
               '<div class="pop-wadah"><button type="button" class="atas__tombol atas__saya" data-pop="pop-saya" aria-expanded="false" aria-haspopup="true" aria-label="Menu akun ' + e(saya.nama) + '">' + N.avatar(saya, 36) + "</button>" +
                 '<div class="pop" id="pop-saya" hidden><div style="padding:8px 10px 10px"><strong>' + e(saya.nama) + '</strong><br><span style="color:var(--ink-3);font-size:var(--t-sm)">' + e(saya.jabatan) + " · " + e(N.db.peran[saya.peran]) + '</span></div><div class="pop__garis"></div>' +
                 '<a class="pop__item" href="#/profil">' + ik("user") + 'Profil Saya</a><a class="pop__item" href="#/pengaturan">' + ik("settings") + "Pengaturan</a>" +
@@ -95,6 +127,8 @@
       var bel = N.$("#atas-warta");
       bel.setAttribute("aria-label", "Warta" + (w ? ", " + w + " belum dibaca" : ""));
       bel.innerHTML = ik("bell") + (w ? '<span class="lencana" aria-hidden="true">' + w + "</span>" : "");
+      var popWarta = N.$("#pop-warta");
+      if (popWarta) popWarta.innerHTML = htmlWartaPop();
       N.$("#tiruan-tombol").innerHTML = labelTiruan();
       N.$("#pop-tiruan").innerHTML = htmlTiruan();
     },

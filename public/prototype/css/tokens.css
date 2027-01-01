@@ -42,7 +42,7 @@
   --display-tracking: -0.035em;
 
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px;
-  --t-xs: 0.72rem; --t-sm: 0.84rem; --t-md: 0.95rem; --t-lg: 1.15rem; --t-xl: 1.5rem;
+  --t-xs: 0.75rem; --t-sm: 0.84rem; --t-md: 0.95rem; --t-lg: 1.15rem; --t-xl: 1.5rem;
   --t-2xl: clamp(1.7rem, 1.2rem + 2vw, 2.4rem);
   --t-3xl: clamp(2.1rem, 1.3rem + 3.6vw, 3.9rem);
   --side-w: 256px;
